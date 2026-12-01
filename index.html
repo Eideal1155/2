@@ -48,12 +48,13 @@
           <div class="view-switch" role="tablist">
             <button class="view-tab active" data-type="building" role="tab">ساختمان‌ها <span id="buildingTabCount">۰</span></button>
             <button class="view-tab" data-type="land" role="tab">قطعات زمین <span id="landTabCount">۰</span></button>
+            <button class="view-tab" data-type="rent" role="tab">اجاره <span id="rentTabCount">۰</span></button>
           </div>
         </div>
         <div class="toolbar">
           <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="جست‌وجو در نام، آدرس، منطقه، شماره تماس..."></label>
           <label class="filter-select"><span>مرتب‌سازی</span><select id="sortSelect"></select></label>
-          <button class="sort-reverse" id="sortReverseBtn" type="button" aria-label="برعکس کردن ترتیب مرتب‌سازی" title="برعکس کردن ترتیب"><span class="sort-direction-icon" aria-hidden="true">⇅</span><span class="sort-direction-label">معکوس</span></button>
+          <button class="sort-reverse" id="sortReverseBtn" type="button" aria-label="برعکس کردن ترتیب مرتب‌سازی"><span class="sort-direction-icon" aria-hidden="true">⇅</span></button>
           <button class="filter-reset" id="resetFilters" title="پاک کردن جست‌وجو و فیلترها">↺</button>
         </div>
         <div class="filter-row" id="filterRow"></div>
@@ -76,6 +77,7 @@
       <div class="type-options">
         <button class="type-option building-option" data-create="building"><span class="type-icon">▦</span><b>ساختمان</b><small>آپارتمان، خانه، ملک تجاری و...</small><span class="option-arrow">←</span></button>
         <button class="type-option land-option" data-create="land"><span class="type-icon">◇</span><b>قطعه زمین</b><small>زمین، قطعه و فایل‌های بلوکی</small><span class="option-arrow">←</span></button>
+        <button class="type-option" data-create="rent"><span class="type-icon">⌂</span><b>اجاره</b><small>خواهان ملک / اجاره ملک</small><span class="option-arrow">←</span></button>
       </div>
     </section>
   </div>
