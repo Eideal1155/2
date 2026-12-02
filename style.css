@@ -106,3 +106,22 @@ small{font-size:calc(1em + 1px)!important}
 .card-detail small,.card-detail b,.card-person,.card-kind,.card-status,.card-foot,
 .stat-top,.filter-chip,.results-meta,.field label,.detail-item small,.detail-item b,
 .search-box input,.filter-select,.view-tab{font-size:calc(1em + 1px)}
+
+/* Requested refinements */
+.building-option{border-color:rgba(67,183,255,.45)}
+.building-option .type-icon{background:rgba(48,151,226,.18);color:#43b7ff}
+.building-option .option-arrow{color:#43b7ff}
+.land-option{border-color:rgba(235,145,54,.5)}
+.land-option .type-icon{background:rgba(235,145,54,.16);color:#f0a04b}
+.land-option .option-arrow{color:#f0a04b}
+.rent-option{border-color:rgba(255,255,255,.42)}
+.rent-option .type-icon,.rent-option .option-arrow{color:#fff}
+.rent-option .type-icon{background:rgba(255,255,255,.12)}
+.field textarea[name="description"]{white-space:pre-wrap}
+.detail-item b{white-space:pre-wrap}
+.account-reveal{width:max-content;border:1px solid rgba(255,255,255,.2);background:#101c30;color:#dceaff;border-radius:8px;padding:7px 12px;font:11px Vazirmatn;cursor:pointer;margin-top:8px}
+.account-field[hidden]{display:none}
+.step-back{position:absolute;left:18px;top:18px;width:34px;height:34px;border:1px solid rgba(105,155,209,.2);border-radius:9px;background:#101c30;color:#eaf2ff;font-size:25px;line-height:1;cursor:pointer}
+.form-modal{position:relative;max-height:90vh;overflow-y:auto}
+.type-option{min-height:130px}
+@media(max-width:560px){.type-options{grid-template-columns:1fr}.step-back{top:12px;left:12px}}
