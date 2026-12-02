@@ -76,16 +76,16 @@
       <div class="eyebrow">CREATE NEW RECORD</div><h2>چه نوع فایلی ثبت می‌کنی؟</h2><p class="modal-subtitle">نوع ملک را انتخاب کن تا فرم مخصوص آن باز شود.</p>
       <div class="type-options">
         <button class="type-option building-option" data-create="building"><span class="type-icon">▦</span><b>ساختمان</b><small>آپارتمان، خانه، ملک تجاری و...</small><span class="option-arrow">←</span></button>
-        <button class="type-option land-option" data-create="land"><span class="type-icon">◇</span><b>زمین</b><small>زمین، قطعه و فایل‌های بلوکی</small><span class="option-arrow">←</span></button>
-        <button class="type-option rent-option" data-create="rent"><span class="type-icon">⌂</span><b>اجاره</b><small>خواهان ملک / اجاره ملک</small><span class="option-arrow">←</span></button>
+        <button class="type-option land-option" data-create="land"><span class="type-icon">◇</span><b>زمین</b><small>زمین و فایل‌های بلوکی</small><span class="option-arrow">←</span></button>
+        <button class="type-option" data-create="rent"><span class="type-icon">⌂</span><b>اجاره</b><small>خواهان ملک / اجاره ملک</small><span class="option-arrow">←</span></button>
       </div>
     </section>
   </div>
 
   <div class="modal-backdrop" id="formModal" hidden>
     <section class="modal form-modal">
-      <button class="modal-close" data-close="formModal">×</button>
-      <button type="button" class="step-back" id="formBackBtn" aria-label="بازگشت">‹</button><div class="eyebrow" id="formEyebrow">NEW PROPERTY RECORD</div><h2 id="formTitle">ثبت ساختمان</h2>
+      <button class="modal-close" id="formBackBtn" type="button" aria-label="بازگشت">←</button>
+      <div class="eyebrow" id="formEyebrow">NEW PROPERTY RECORD</div><h2 id="formTitle">ثبت ساختمان</h2>
       <form id="propertyForm">
         <div class="form-grid" id="formFields"></div>
         <div class="form-actions"><button type="button" class="btn btn-ghost" data-close="formModal">انصراف</button><button class="btn btn-primary" type="submit">ذخیره اطلاعات <span>←</span></button></div>
