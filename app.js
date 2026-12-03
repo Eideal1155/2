@@ -49,10 +49,10 @@
     {name:"floors",label:"تعداد کل طبقات ساختمان",type:"number",min:0},
     {name:"structure",label:"نوع سازه",type:"select",options:[["full","تمام شناژ"],["semi","نیمه اسکلت"]]},
     {name:"deed",label:"وضعیت سند",type:"select",options:[["yes","سند دارد"],["no","سند ندارد"]]},
-    {name:"elevator",label:"آسانسور",type:"select",options:[["yes","دارد"],["no","ندارد"],["",""]]},
-    {name:"parking",label:"پارکینگ",type:"select",options:[["yes","دارد"],["no","ندارد"],["yard","حیاط ماشین‌رو"],["",""]]},
-    {name:"storage",label:"انباری",type:"select",options:[["yes","دارد"],["no","ندارد"],["",""]]},
-    {name:"balcony",label:"بالکن",type:"select",options:[["yes","دارد"],["no","ندارد"],["",""]]},
+    {name:"elevator",label:"آسانسور",type:"select",options:[["yes","دارد"],["no","ندارد"]]},
+    {name:"parking",label:"پارکینگ",type:"select",options:[["yes","دارد"],["no","ندارد"],["yard","حیاط ماشین‌رو"]]},
+    {name:"storage",label:"انباری",type:"select",options:[["yes","دارد"],["no","ندارد"]]},
+    {name:"balcony",label:"بالکن",type:"select",options:[["yes","دارد"],["no","ندارد"]]},
     {name:"address",label:"آدرس",type:"textarea",full:true},
     {name:"media",label:"عکس و فیلم",type:"textarea",full:true},
     {name:"price",label:"قیمت کل فروش (تومان)",type:"number",min:0,full:true},
@@ -61,7 +61,7 @@
   ];
   const landFields = [
     {name:"parcelType",label:"نوع شناسه",type:"select",options:[["block","بلوک"],["box","باکس"]]},
-    {name:"block",label:"شماره بلوک یا باکس",type:"text"},
+    {name:"block",label:"شماره بلوک",type:"text"},
     {name:"plot",label:"شماره قطعه",type:"text"},
     {name:"phone",label:"شماره تماس",type:"tel"},
     {name:"dealAmount",label:"قیمت کل زمین (تومان)",type:"number",min:0},
@@ -70,13 +70,12 @@
     {name:"person",label:"نام و نام خانوادگی",type:"text"},
     {name:"area",label:"متراژ ملک (متر مربع)",type:"number",min:0},
     {name:"region",label:"منطقه",type:"text"},
-    {name:"alley",label:"اسم کوچه",type:"text"},
     {name:"media",label:"عکس و فیلم",type:"textarea",full:true},
     {name:"description",label:"توضیحات",type:"textarea",full:true}
   ];
   const rentFields = [
     {name:"rentIntent",label:"نوع درخواست",type:"select",options:[["want","خواهان ملک"],["offer","اجاره ملک"]]},
-    {name:"propertyType",label:"نوع ملک",type:"select",options:[["apartment_house","آپارتمان و خانه"],["commercial","مغازه و ملک تجاری"],["other","سایر"]]},
+    {name:"propertyType",label:"نوع ملک",type:"select",options:[["apartment","آپارتمان"],["house_villa","خانه و ویلا"]]},
     {name:"person",label:"نام و نام خانوادگی",type:"text",full:true},
     {name:"phone",label:"شماره تماس",type:"tel"},
     {name:"deposit",label:"مبلغ رهن",type:"number",min:0},
@@ -172,8 +171,8 @@
     if(!list.length)return;
     list.forEach(r=>{
       const isB=r.type==="building",isL=r.type==="land",isR=r.type==="rent";
-      const propertyNames={apartment_house:"آپارتمان و خانه",commercial:"مغازه و ملک تجاری",other:"سایر"};
-      const title=isB?(r.address||"ساختمان ثبت‌شده"):isL?([r.plot?`قطعه ${r.plot}`:"",r.block?`${r.parcelType==="box"?"باکس":"بلوک"} ${r.block}`:""].filter(Boolean).join(" · ")||"فایل زمین"):(propertyNames[r.propertyType]||"فایل اجاره");
+      const propertyNames={apartment:"آپارتمان",house_villa:"خانه و ویلا",apartment_house:"آپارتمان و خانه",commercial:"مغازه و ملک تجاری",other:"سایر"};
+      const title=isB?(r.address||"ساختمان ثبت‌شده"):isL?([r.plot?`قطعه ${r.plot}`:"",r.block?`${r.parcelType==="box"?"باکس":"شماره بلوک"} ${r.block}`:""].filter(Boolean).join(" · ")||"فایل زمین"):(propertyNames[r.propertyType]||"فایل اجاره");
       const person=isB?r.seller:r.person;
       const status=isR?(r.rentIntent==="want"?"خواهان ملک":"اجاره ملک"):isL?"زمین":(r.deed==="yes"?"سنددار":"ساختمان");
       const details=isR?[["نوع ملک",title],["مساحت",r.area?`${fa(r.area)} متر`:""],["اتاق خواب",r.rooms?fa(r.rooms):""]]:isB?[["مساحت",r.area?`${fa(r.area)} متر`:""],["اتاق",r.rooms?fa(r.rooms):""],["طبقه",r.unitFloor||""]]:[["منطقه",r.region||""],["متراژ",r.area?`${fa(r.area)} متر`:""]];
@@ -229,7 +228,7 @@
     }
     if(type==="rent"){
       const propertySelect=$("[name=propertyType]"),intentSelect=$("[name=rentIntent]");
-      const syncRentFields=()=>{$$("[data-show-for]",$("#formFields")).forEach(el=>{const mode=el.dataset.showFor;el.hidden=(mode==="apartment"&&propertySelect.value!=="apartment_house")||(mode==="offer"&&intentSelect.value!=="offer");});};
+      const syncRentFields=()=>{$$("[data-show-for]",$("#formFields")).forEach(el=>{const mode=el.dataset.showFor;el.hidden=(mode==="apartment"&&propertySelect.value!=="apartment")||(mode==="offer"&&intentSelect.value!=="offer");});};
       propertySelect?.addEventListener("change",syncRentFields);intentSelect?.addEventListener("change",syncRentFields);syncRentFields();
     }
     $$(".calendar-toggle",$("#formFields")).forEach(btn=>btn.addEventListener("click",()=>{
@@ -255,11 +254,11 @@
   function showDetails(id){
     const r=records.find(x=>x.id===id);if(!r)return;
     const isB=r.type==="building",isL=r.type==="land",isR=r.type==="rent";
-    const propertyNames={apartment_house:"آپارتمان و خانه",commercial:"مغازه و ملک تجاری",other:"سایر"};
+    const propertyNames={apartment:"آپارتمان",house_villa:"خانه و ویلا",apartment_house:"آپارتمان و خانه",commercial:"مغازه و ملک تجاری",other:"سایر"};
     const fields=isB?[
       ["نوع ملک",propertyNames[r.propertyType]],["نام و نام خانوادگی مالک",r.seller],["شماره تماس",r.phone,"phone"],["مساحت ملک",r.area?`${fa(r.area)} متر مربع`:""],["مساحت زیربنا",r.builtArea?`${fa(r.builtArea)} متر مربع`:""],["طول ملک",r.length],["عرض ملک",r.width],["سال ساخت",r.builtYear],["تعداد اتاق",r.rooms],["طبقه واحد",r.unitFloor],["تعداد کل طبقات",r.floors],["نوع سازه",r.structure==="full"?"تمام شناژ":r.structure==="semi"?"نیمه اسکلت":""],["وضعیت سند",r.deed==="yes"?"دارد":r.deed==="no"?"ندارد":""],["آسانسور",r.elevator==="yes"?"دارد":r.elevator==="no"?"ندارد":""],["پارکینگ",r.parking==="yes"?"دارد":r.parking==="no"?"ندارد":r.parking==="yard"?"حیاط ماشین‌رو":""],["انباری",r.storage==="yes"?"دارد":r.storage==="no"?"ندارد":""],["بالکن",r.balcony==="yes"?"دارد":r.balcony==="no"?"ندارد":""],["قیمت کل فروش",r.price?money(r.price):""],["قیمت هر متر",r.pricePerMeter?money(r.pricePerMeter):""],["آدرس",r.address,"full"],["عکس و فیلم",r.media,"media"],["توضیحات",r.description,"full"]
     ]:isL?[
-      ["شماره قطعه",r.plot],["شماره بلوک یا باکس",r.block],["شماره تماس",r.phone,"phone"],["قیمت کل زمین",r.dealAmount?money(r.dealAmount):""],["قیمت هر متر",r.pricePerMeter?money(r.pricePerMeter):""],["قیمت آخر",r.lastPrice?money(r.lastPrice):""],["نام و نام خانوادگی",r.person],["متراژ ملک",r.area?`${fa(r.area)} متر مربع`:""],["منطقه",r.region],["اسم کوچه",r.alley],["عکس و فیلم",r.media,"media"],["توضیحات",r.description,"full"]
+      ["شماره قطعه",r.plot],[r.parcelType==="box"?"باکس":"شماره بلوک",r.block],["شماره تماس",r.phone,"phone"],["قیمت کل زمین",r.dealAmount?money(r.dealAmount):""],["قیمت هر متر",r.pricePerMeter?money(r.pricePerMeter):""],["قیمت آخر",r.lastPrice?money(r.lastPrice):""],["نام و نام خانوادگی",r.person],["متراژ ملک",r.area?`${fa(r.area)} متر مربع`:""],["منطقه",r.region],["عکس و فیلم",r.media,"media"],["توضیحات",r.description,"full"]
     ]:[
       ["نوع درخواست",r.rentIntent==="want"?"خواهان ملک":"اجاره ملک"],["نوع ملک",propertyNames[r.propertyType]],["نام و نام خانوادگی",r.person],["شماره تماس",r.phone,"phone"],["مبلغ رهن",r.deposit?money(r.deposit):""],["مبلغ اجاره",r.monthlyRent?money(r.monthlyRent):""],["تعداد طبقات",r.floors],["طبقه چند",r.unitFloor],["پارکینگ",r.parking==="yes"?"دارد":r.parking==="no"?"ندارد":r.parking==="yard"?"حیاط ماشین‌رو":""],["اتاق خواب",r.rooms],["مساحت",r.area?`${fa(r.area)} متر مربع`:""],["پذیرایی",r.reception],["ورودی ساختمان",r.entrance==="shared"?"مشترک":r.entrance==="separate"?"مجزا":""],["کابینت",r.cabinet==="full"?"کامل":r.cabinet==="half"?"نیمه":r.cabinet==="none"?"ندارد":""],["آدرس ملک",r.address,"full"],["تاریخ موعد تخلیه",r.rentIntent==="offer"?r.vacateDate:""],["عکس و فیلم",r.media,"media"],["توضیحات",r.description,"full"]
     ];
@@ -273,12 +272,84 @@
         if(f[2]==="media"){val=media.map((u,i)=>{const link=safeUrl(u);return link?`<a class="btn btn-ghost" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">↗ ${fa(i+1)}</a>`:"";}).join(" ");}
         return `<div class="detail-item ${f[2]==="full"||f[2]==="media"?"full":""}"><small>${f[0]}</small><b>${val}</b></div>`;
       }).join("")}</div>
-      <div class="detail-actions"><button class="btn btn-ghost" id="showAccountBtn">نمایش اسم اکانت</button><button class="btn btn-primary" id="editRecordBtn">ویرایش اطلاعات</button><button class="btn danger-btn" id="deleteRecordBtn">حذف فایل</button></div>`;
-    $("#showAccountBtn").addEventListener("click",e=>{e.currentTarget.textContent=r.accountName||"اسم اکانتی ثبت نشده است.";});
+      <div class="detail-actions">${r.accountName?'<button class="btn btn-ghost account-icon-btn" id="showAccountBtn" type="button" aria-label="نمایش اسم اکانت" title="نمایش اسم اکانت">♙</button>':""}<button class="btn btn-primary" id="editRecordBtn">ویرایش اطلاعات</button><button class="btn danger-btn" id="deleteRecordBtn">حذف فایل</button></div>`;
+    $("#showAccountBtn")?.addEventListener("click",e=>{e.currentTarget.textContent=r.accountName;e.currentTarget.classList.add("account-name-revealed");e.currentTarget.title="اسم اکانت";});
     $("#editRecordBtn").addEventListener("click",()=>{closeModal("detailModal");renderForm(r.type,r);});
     $("#deleteRecordBtn").addEventListener("click",()=>{if(confirm("از حذف این فایل مطمئنی؟ این کار قابل بازگشت نیست.")){records=records.filter(x=>x.id!==id);persist();closeModal("detailModal");refresh();showToast("فایل حذف شد.");}});
     openModal("detailModal");
   }
+
+  const printLabels={
+    propertyType:"نوع ملک",rentIntent:"نوع درخواست",seller:"نام و نام خانوادگی مالک",person:"نام و نام خانوادگی",
+    phone:"شماره تماس",area:"مساحت",builtArea:"مساحت زیربنا",length:"طول ملک",width:"عرض ملک",builtYear:"سال ساخت",
+    rooms:"تعداد اتاق",unitFloor:"طبقه واحد",floors:"تعداد طبقات",structure:"نوع سازه",deed:"وضعیت سند",
+    elevator:"آسانسور",parking:"پارکینگ",storage:"انباری",balcony:"بالکن",address:"آدرس",price:"قیمت کل فروش",
+    pricePerMeter:"قیمت هر متر",description:"توضیحات",parcelType:"نوع شناسه",block:"شماره بلوک",plot:"شماره قطعه",
+    dealAmount:"قیمت کل زمین",lastPrice:"قیمت آخر",region:"منطقه",media:"عکس و فیلم",deposit:"مبلغ رهن",
+    monthlyRent:"مبلغ اجاره",reception:"پذیرایی",entrance:"ورودی ساختمان",cabinet:"کابینت",
+    vacateDate:"تاریخ موعد تخلیه",recordDate:"تاریخ ثبت",tracking:"وضعیت پیگیری"
+  };
+  const printValue=(k,v,r)=>{
+    if(k==="propertyType")return ({apartment:"آپارتمان",house_villa:"خانه و ویلا",apartment_house:"آپارتمان و خانه",commercial:"مغازه و ملک تجاری",other:"سایر"})[v]||v;
+    if(k==="rentIntent")return v==="want"?"خواهان ملک":"اجاره ملک";
+    if(k==="parcelType")return v==="box"?"باکس":"بلوک";
+    if(["price","pricePerMeter","dealAmount","lastPrice","deposit","monthlyRent"].includes(k))return money(v);
+    if(["area","builtArea","length","width","builtYear","rooms","floors"].includes(k))return fa(v);
+    if(["elevator","storage","balcony","deed"].includes(k))return v==="yes"?"دارد":v==="no"?"ندارد":v;
+    if(k==="parking")return v==="yes"?"دارد":v==="no"?"ندارد":v==="yard"?"حیاط ماشین‌رو":v;
+    if(k==="entrance")return v==="shared"?"مشترک":v==="separate"?"مجزا":v;
+    if(k==="cabinet")return ({full:"کامل",half:"نیمه",none:"ندارد"})[v]||v;
+    if(k==="structure")return v==="full"?"تمام شناژ":v==="semi"?"نیمه اسکلت":v;
+    if(k==="tracking")return v==="track"?"قابل پیگیری":"همه";
+    return String(v);
+  };
+  function printRecordHtml(r,index){
+    const typeName=r.type==="building"?"ساختمان":r.type==="land"?"زمین":"اجاره";
+    const pairs=[];
+    Object.entries(r).forEach(([k,v])=>{
+      if(!printLabels[k]||v===undefined||v===null||v==="")return;
+      pairs.push(`<div class="item"><span>${escapeHtml(printLabels[k])}</span><b>${escapeHtml(printValue(k,v,r))}</b></div>`);
+    });
+    if(r.block){
+      const label=r.parcelType==="box"?"باکس":"شماره بلوک";
+      const i=pairs.findIndex(x=>x.includes('شماره بلوک'));
+      if(i>=0)pairs[i]=`<div class="item"><span>${label}</span><b>${escapeHtml(r.block)}</b></div>`;
+    }
+    return `<section class="record"><header><strong>${fa(index+1)}. ${typeName}</strong><small>${escapeHtml(r.recordDate||"")}</small></header><div class="grid">${pairs.join("")}</div></section>`;
+  }
+  function doPrint(mode){
+    let selected=[];
+    if(mode==="day"){
+      const todayDate=jalaliString(new Date());
+      selected=records.filter(r=>(r.recordDate||"")===todayDate);
+    }else if(mode==="all")selected=[...records];
+    else selected=$$("#printSelection input:checked").map(c=>records.find(r=>r.id===c.value)).filter(Boolean);
+    if(!selected.length){showToast("اطلاعاتی برای چاپ انتخاب نشده است.");return;}
+    const w=window.open("","_blank");
+    if(!w){showToast("پنجره چاپ باز نشد؛ اجازه بازشدن پنجره را فعال کن.");return;}
+    const body=selected.map(printRecordHtml).join("");
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>گزارش املاک</title><style>
+      *{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#111;margin:22px;direction:rtl}
+      h1{font-size:20px;text-align:center;margin:0 0 8px}.meta{text-align:center;color:#555;font-size:11px;margin-bottom:22px}
+      .record{break-inside:avoid;border:1px solid #bbb;border-radius:8px;padding:12px;margin:0 0 14px}
+      .record header{display:flex;justify-content:space-between;border-bottom:1px solid #ddd;padding-bottom:8px;margin-bottom:10px}
+      .record header small{color:#555}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+      .item{display:flex;gap:8px;font-size:12px;line-height:1.8;min-width:0}.item span{color:#555;white-space:nowrap}.item b{font-weight:600;overflow-wrap:anywhere;white-space:pre-wrap}
+      @media print{body{margin:10mm}.record{break-inside:avoid}}
+    </style></head><body><h1>گزارش اطلاعات املاک</h1><div class="meta">تعداد فایل: ${fa(selected.length)} | تاریخ چاپ: ${escapeHtml(jalaliString(new Date()))}</div>${body}</body></html>`);
+    w.document.close();
+    w.onload=()=>{w.focus();w.print();};
+  }
+  function renderPrintSelection(){
+    const el=$("#printSelection");
+    el.innerHTML=records.map((r,i)=>{
+      const kind=r.type==="building"?"ساختمان":r.type==="land"?"زمین":"اجاره";
+      const name=r.address||r.region||r.person||r.seller||r.plot||kind;
+      return `<label class="print-choice"><input type="checkbox" value="${escapeHtml(r.id)}"><span>${kind} - ${escapeHtml(name)} <small>${escapeHtml(r.recordDate||"")}</small></span></label>`;
+    }).join("")||'<p class="modal-subtitle">هنوز فایلی ثبت نشده است.</p>';
+  }
+
   function refresh(){renderStats();renderCards();}
   function backup(){
     const payload={app:"RealEstateNetwork",version:1,exportedAt:today(),records};
@@ -321,6 +392,10 @@
   $("#sortReverseBtn").addEventListener("click",()=>{sortReversed=!sortReversed;updateSortButton();renderCards();});
   $("#resetFilters").addEventListener("click",()=>{$("#searchInput").value="";renderFilters();renderCards();});
   $("#backupBtn").addEventListener("click",backup);
+  $("#printBtn").addEventListener("click",()=>{renderPrintSelection();openModal("printModal");});
+  $("#printDayBtn").addEventListener("click",()=>doPrint("day"));
+  $("#printAllBtn").addEventListener("click",()=>doPrint("all"));
+  $("#printSelectedBtn").addEventListener("click",()=>doPrint("selected"));
   $("#restoreBtn").addEventListener("click",()=>$("#restoreInput").click());
   $("#restoreInput").addEventListener("change",e=>restore(e.target.files[0]));
   $("#propertyForm").addEventListener("submit",e=>{
@@ -335,14 +410,14 @@
     if(type==="land"&&!data.block){delete data.block;delete data.parcelType;}
     if(type==="land"&&!data.plot)delete data.plot;
     if(type==="rent"&&data.rentIntent==="want")delete data.vacateDate;
-    if(type==="rent"&&data.propertyType!=="apartment_house"){delete data.floors;delete data.unitFloor;delete data.entrance;}
+    if(type==="rent"&&data.propertyType!=="apartment"){delete data.floors;delete data.unitFloor;delete data.entrance;}
     if(editingId){
       const i=records.findIndex(r=>r.id===editingId);
       if(i>=0){
         const updated={...records[i],...data,updatedAt:today()};
         if(type==="land"){if(!data.block){delete updated.block;delete updated.parcelType;}if(!data.plot)delete updated.plot;}
         if(type==="rent"&&data.rentIntent==="want")delete updated.vacateDate;
-        if(type==="rent"&&data.propertyType!=="apartment_house"){delete updated.floors;delete updated.unitFloor;delete updated.entrance;}
+        if(type==="rent"&&data.propertyType!=="apartment"){delete updated.floors;delete updated.unitFloor;delete updated.entrance;}
         records[i]=updated;
       }
     }else records.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2),type,...data,recordDate:data.recordDate||jalaliString(new Date()),createdAt:today()});

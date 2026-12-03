@@ -19,6 +19,7 @@
         <span><b>املاک ایده‌آل</b><small>IDEAL</small></span>
       </a>
       <div class="top-actions">
+        <button class="btn btn-ghost" id="printBtn"><span class="btn-icon">▤</span> چاپ</button>
         <button class="btn btn-ghost" id="backupBtn"><span class="btn-icon">⇧</span> بکاپ JSON</button>
         <button class="btn btn-gold" id="restoreBtn"><span class="btn-icon">⇩</span> بازیابی</button>
         <input type="file" id="restoreInput" accept=".json,application/json" hidden>
@@ -97,6 +98,20 @@
     <section class="modal detail-modal">
       <button class="modal-close" data-close="detailModal">×</button>
       <div id="detailContent"></div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="printModal" hidden>
+    <section class="modal print-modal">
+      <button class="modal-close" data-close="printModal">×</button>
+      <div class="eyebrow">PRINT REPORT</div><h2>چاپ اطلاعات</h2>
+      <div class="print-actions">
+        <button class="btn btn-primary" id="printDayBtn" type="button">چاپ اطلاعات روز</button>
+        <button class="btn btn-ghost" id="printAllBtn" type="button">چاپ همه</button>
+      </div>
+      <h3 class="print-select-title">انتخابی</h3>
+      <p class="modal-subtitle">فایل‌هایی را که می‌خواهی در PDF باشند انتخاب کن.</p>
+      <div id="printSelection" class="print-selection"></div>
+      <button class="btn btn-primary print-selected-btn" id="printSelectedBtn" type="button">چاپ موارد انتخاب‌شده</button>
     </section>
   </div>
   <div class="toast" id="toast" role="status"></div>
