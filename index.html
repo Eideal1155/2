@@ -104,9 +104,17 @@
     <section class="modal print-modal">
       <button class="modal-close" data-close="printModal">×</button>
       <div class="eyebrow">PRINT REPORT</div><h2>چاپ اطلاعات</h2>
+      <label class="print-category-label" for="printCategory">نوع اطلاعات برای چاپ</label>
+      <select id="printCategory" class="print-category-select">
+        <option value="all">همه موارد</option>
+        <option value="land">زمین</option>
+        <option value="rent">اجاره</option>
+        <option value="building">ساختمان</option>
+      </select>
       <div class="print-actions">
         <button class="btn btn-primary" id="printDayBtn" type="button">چاپ اطلاعات روز</button>
         <button class="btn btn-ghost" id="printAllBtn" type="button">چاپ همه</button>
+        <button class="btn btn-ghost" id="printTrackingBtn" type="button">چاپ موارد قابل پیگیری</button>
       </div>
       <h3 class="print-select-title">انتخابی</h3>
       <p class="modal-subtitle">فایل‌هایی را که می‌خواهی در PDF باشند انتخاب کن.</p>

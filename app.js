@@ -75,7 +75,7 @@
   ];
   const rentFields = [
     {name:"rentIntent",label:"نوع درخواست",type:"select",options:[["want","خواهان ملک"],["offer","اجاره ملک"]]},
-    {name:"propertyType",label:"نوع ملک",type:"select",options:[["apartment","آپارتمان"],["house_villa","خانه و ویلا"]]},
+    {name:"propertyType",label:"نوع ملک",type:"select",options:[["apartment","آپارتمان"],["house_villa","خانه و ویلا"],["commercial","مغازه و ملک تجاری"],["other","سایر"]]},
     {name:"person",label:"نام و نام خانوادگی",type:"text",full:true},
     {name:"phone",label:"شماره تماس",type:"tel"},
     {name:"deposit",label:"مبلغ رهن",type:"number",min:0},
@@ -323,7 +323,10 @@
       const todayDate=jalaliString(new Date());
       selected=records.filter(r=>(r.recordDate||"")===todayDate);
     }else if(mode==="all")selected=[...records];
+    else if(mode==="tracking")selected=records.filter(r=>r.tracking==="track");
     else selected=$$("#printSelection input:checked").map(c=>records.find(r=>r.id===c.value)).filter(Boolean);
+    const category=$("#printCategory")?.value||"all";
+    if(category!=="all")selected=selected.filter(r=>r.type===category);
     if(!selected.length){showToast("اطلاعاتی برای چاپ انتخاب نشده است.");return;}
     const w=window.open("","_blank");
     if(!w){showToast("پنجره چاپ باز نشد؛ اجازه بازشدن پنجره را فعال کن.");return;}
@@ -395,6 +398,7 @@
   $("#printBtn").addEventListener("click",()=>{renderPrintSelection();openModal("printModal");});
   $("#printDayBtn").addEventListener("click",()=>doPrint("day"));
   $("#printAllBtn").addEventListener("click",()=>doPrint("all"));
+  $("#printTrackingBtn").addEventListener("click",()=>doPrint("tracking"));
   $("#printSelectedBtn").addEventListener("click",()=>doPrint("selected"));
   $("#restoreBtn").addEventListener("click",()=>$("#restoreInput").click());
   $("#restoreInput").addEventListener("change",e=>restore(e.target.files[0]));

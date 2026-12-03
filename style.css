@@ -145,3 +145,6 @@ small{font-size:calc(1em + 1px)!important}
   .print-selection{grid-template-columns:1fr}
   .top-actions{flex-wrap:wrap}
 }
+
+.print-category-label{display:block;font-size:13px;margin:12px 0 7px}
+.print-category-select{width:100%;padding:11px 12px;border:1px solid var(--border,#26334b);border-radius:10px;background:var(--surface,#111827);color:inherit;font:inherit}
