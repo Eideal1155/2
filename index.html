@@ -55,8 +55,7 @@
         <div class="toolbar">
           <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="جست‌وجو در نام، آدرس، منطقه، شماره تماس..."></label>
           <label class="filter-select"><span>مرتب‌سازی</span><select id="sortSelect"></select></label>
-          <button class="sort-reverse" id="sortReverseBtn" type="button" aria-label="تغییر ترتیب از اول به آخر و برعکس" title="تغییر ترتیب از اول به آخر و برعکس"><span class="sort-direction-icon" aria-hidden="true">↑</span></button>
-          <button class="similar-records-btn" id="similarRecordsBtn" type="button">موارد مشابه</button>
+          <button class="sort-reverse" id="sortReverseBtn" type="button" aria-label="برعکس کردن ترتیب مرتب‌سازی"><span class="sort-direction-icon" aria-hidden="true">⇅</span></button>
           <button class="filter-reset" id="resetFilters" title="پاک کردن جست‌وجو و فیلترها">↺</button>
         </div>
         <div class="filter-row" id="filterRow"></div>
@@ -121,14 +120,6 @@
       <p class="modal-subtitle">فایل‌هایی را که می‌خواهی در PDF باشند انتخاب کن.</p>
       <div id="printSelection" class="print-selection"></div>
       <button class="btn btn-primary print-selected-btn" id="printSelectedBtn" type="button">چاپ موارد انتخاب‌شده</button>
-    </section>
-  </div>
-  <div class="modal-backdrop" id="similarRecordsModal" hidden>
-    <section class="modal similar-modal">
-      <button class="modal-close" data-close="similarRecordsModal">×</button>
-      <h2>فایل‌های دارای اطلاعات مشابه</h2>
-      <p class="modal-subtitle">فایل‌هایی که بیش از ۳ مورد اطلاعات یکسان دارند. هیچ فایلی خودکار حذف نمی‌شود.</p>
-      <div id="similarRecordsContent"></div>
     </section>
   </div>
   <div class="toast" id="toast" role="status"></div>

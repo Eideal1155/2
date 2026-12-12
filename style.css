@@ -148,28 +148,3 @@ small{font-size:calc(1em + 1px)!important}
 
 .print-category-label{display:block;font-size:13px;margin:12px 0 7px}
 .print-category-select{width:100%;padding:11px 12px;border:1px solid var(--border,#26334b);border-radius:10px;background:var(--surface,#111827);color:inherit;font:inherit}
-
-/* بررسی فایل‌های مشابه و خوانایی بهتر بدون تغییر تم اصلی */
-.sort-reverse{width:42px!important;min-width:42px!important;height:42px!important;padding:0!important;gap:0!important;font-size:0!important}
-.sort-reverse .sort-direction-icon{font-size:23px!important}
-.similar-records-btn{height:42px;padding:0 12px;border:1px solid rgba(100,157,220,.22);border-radius:10px;background:rgba(17,31,52,.85);color:#c6d9ee;font:600 11px Vazirmatn;cursor:pointer}
-.similar-records-btn:hover{border-color:var(--cyan);color:#eef8ff}
-.similar-modal{width:min(100%,720px)}
-.similar-modal h2{font-size:19px;margin:8px 0}
-.similar-empty{padding:18px;text-align:center;color:#d0deef;background:rgba(6,14,26,.45);border:1px solid rgba(105,155,209,.15);border-radius:10px}
-.similar-pair{padding:13px;margin-top:12px;border:1px solid rgba(105,155,209,.2);border-radius:12px;background:rgba(6,14,26,.35)}
-.similar-pair-title{display:flex;justify-content:space-between;gap:8px;color:#f0d49b;font-size:12px;margin-bottom:10px}
-.similar-pair-records{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.similar-pair-records>div{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:9px;background:rgba(26,47,72,.48);min-width:0}
-.similar-pair-records b{font-size:10px;color:#9db7d4}
-.similar-pair-records strong{font-size:12px;color:#f0f5fc;overflow-wrap:anywhere}
-.similar-pair-records small{font-size:11px;color:#c3d5e9}
-.similar-pair-records button{align-self:flex-start;border:1px solid rgba(89,175,231,.3);background:rgba(30,104,153,.18);color:#bfe8ff;border-radius:7px;padding:6px 10px;font:11px Vazirmatn;cursor:pointer}
-.similar-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.similar-chip{padding:4px 8px;border-radius:7px;background:rgba(215,182,106,.1);border:1px solid rgba(215,182,106,.16);color:#e7d6b2;font-size:10px;overflow-wrap:anywhere}
-/* افزایش ملایم وضوح متن‌ها با حفظ رنگ‌بندی فعلی */
-.card-detail small,.card-price small,.card-foot,.detail-item small,.filter-chip,.results-meta{color:#a9bdd5}
-.card-detail b,.detail-item b,.detail-item a,.card-person{color:#edf4fd}
-@media(max-width:600px){.sort-reverse{height:39px!important;width:39px!important;min-width:39px!important}.similar-records-btn{height:39px;padding:0 8px;font-size:10px}.similar-pair-records{grid-template-columns:1fr}}
-
-.sort-reverse.reversed{transform:none!important}.sort-reverse.reversed .sort-direction-icon{transform:rotate(180deg)!important}

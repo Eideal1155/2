@@ -163,41 +163,6 @@
     });
     return list;
   }
-  const duplicateFieldLabels={phone:"شماره تماس",area:"متراژ",price:"قیمت",dealAmount:"قیمت کل زمین",lastPrice:"قیمت آخر",pricePerMeter:"قیمت هر متر",address:"آدرس",region:"منطقه",seller:"نام مالک",person:"نام شخص",builtYear:"سال ساخت",rooms:"تعداد اتاق",builtArea:"زیربنا",block:"بلوک/باکس",plot:"قطعه",deposit:"رهن",monthlyRent:"اجاره",propertyType:"نوع ملک",rentIntent:"نوع درخواست",unitFloor:"طبقه",floors:"تعداد طبقات",description:"توضیحات",structure:"نوع سازه",deed:"وضعیت سند",parking:"پارکینگ",elevator:"آسانسور",storage:"انباری",balcony:"بالکن"};
-  const duplicateIgnoredKeys=new Set(["id","type","createdAt","updatedAt","recordDate","tracking","accountName"]);
-  function comparableValue(key,value){
-    let v=String(value??"").trim().toLowerCase().replace(/\s+/g," ");
-    if(!v)return "";
-    if(key==="phone")return normalizePhone(v).replace(/^\+98/,"0");
-    if(["area","price","dealAmount","lastPrice","pricePerMeter","builtYear","rooms","builtArea","deposit","monthlyRent","floors"].includes(key))return v.replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[,٬،]/g,"");
-    return v;
-  }
-  function findSimilarRecords(){
-    const list=records.filter(r=>r.type===activeType),matches=[];
-    for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
-      const a=list[i],b=list[j],shared=[];
-      const keys=new Set([...Object.keys(a),...Object.keys(b)]);
-      keys.forEach(k=>{
-        if(duplicateIgnoredKeys.has(k))return;
-        const av=comparableValue(k,a[k]),bv=comparableValue(k,b[k]);
-        if(av&&bv&&av===bv)shared.push({key:k,label:duplicateFieldLabels[k]||k,value:String(a[k])});
-      });
-      if(shared.length>3)matches.push({a,b,shared});
-    }
-    return matches;
-  }
-  function showSimilarRecords(){
-    const matches=findSimilarRecords(),container=$("#similarRecordsContent");
-    if(!matches.length){container.innerHTML='<div class="similar-empty">در این فهرست موردی با بیش از ۳ اطلاعات یکسان پیدا نشد.</div>';}
-    else container.innerHTML=matches.map((m,i)=>{
-      const title=r=>r.type==="building"?(r.address||r.seller||"ساختمان") : r.type==="land"?([r.block?`بلوک ${r.block}`:"",r.plot?`قطعه ${r.plot}`:""].filter(Boolean).join(" - ")||r.person||"زمین"):(r.address||r.person||"اجاره");
-      const shared=m.shared.map(x=>`<span class="similar-chip">${escapeHtml(x.label)}: ${escapeHtml(x.value)}</span>`).join("");
-      return `<article class="similar-pair"><div class="similar-pair-title">مورد ${fa(i+1)} <span>${fa(m.shared.length)} مورد یکسان</span></div><div class="similar-pair-records"><div><b>فایل اول</b><strong>${escapeHtml(title(m.a))}</strong><small>${escapeHtml(m.a.phone||"")}</small><button type="button" data-similar-view="${escapeHtml(m.a.id)}">مشاهده فایل</button></div><div><b>فایل دوم</b><strong>${escapeHtml(title(m.b))}</strong><small>${escapeHtml(m.b.phone||"")}</small><button type="button" data-similar-view="${escapeHtml(m.b.id)}">مشاهده فایل</button></div></div><div class="similar-chips">${shared}</div></article>`;
-    }).join("");
-    container.querySelectorAll("[data-similar-view]").forEach(btn=>btn.addEventListener("click",()=>{closeModal("similarRecordsModal");showDetails(btn.dataset.similarView);}));
-    openModal("similarRecordsModal");
-  }
-
   function renderCards(){
     const list=getFiltered(),grid=$("#cardsGrid");grid.innerHTML="";
     $("#resultsLabel").textContent=`${fa(list.length)} فایل پیدا شد`;
@@ -426,7 +391,6 @@
   $$(".view-tab").forEach(b=>b.addEventListener("click",()=>setActiveType(b.dataset.type)));
   $("#searchInput").addEventListener("input",renderCards);$("#sortSelect").addEventListener("change",()=>{sortReversed=false;updateSortButton();renderCards();});
   $("#sortReverseBtn").addEventListener("click",()=>{sortReversed=!sortReversed;updateSortButton();renderCards();});
-  $("#similarRecordsBtn").addEventListener("click",showSimilarRecords);
   $("#resetFilters").addEventListener("click",()=>{$("#searchInput").value="";renderFilters();renderCards();});
   $("#backupBtn").addEventListener("click",backup);
   $("#printBtn").addEventListener("click",()=>{renderPrintSelection();openModal("printModal");});
