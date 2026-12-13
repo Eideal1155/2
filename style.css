@@ -174,8 +174,13 @@ small{font-size:calc(1em + 1px)!important}
 
 .sort-reverse.reversed{transform:none!important}.sort-reverse.reversed .sort-direction-icon{transform:rotate(180deg)!important}
 
-/* پیگیری با نشان قلب */
-.tracking-heart{border:1px solid rgba(130,160,195,.25);background:rgba(7,14,26,.55);color:#9aabc1;border-radius:8px;min-width:34px;height:30px;font:22px/1 Arial,sans-serif;cursor:pointer;display:grid;place-items:center;transition:.18s}
-.tracking-heart.is-tracked{color:#ff405d;border-color:rgba(255,64,93,.38);text-shadow:0 0 12px rgba(255,45,75,.35)}
-.tracking-heart:hover{transform:scale(1.08)}
-.card-head{gap:7px}
+/* فیلتر قلب و نشانگر موارد تکراری */
+.tracking-switch{display:inline-flex;align-items:center;gap:4px;padding:4px;border:1px solid rgba(107,158,216,.2);border-radius:10px;background:#0c1525}
+.tracking-tab{min-width:48px;padding:7px 12px;border:0;border-radius:7px;background:transparent;color:#9bb0ca;font:600 13px Vazirmatn;cursor:pointer}
+.tracking-tab.active{background:rgba(30,125,202,.25);color:#f0f7ff;box-shadow:inset 0 0 0 1px rgba(66,174,255,.25)}
+.card-head-actions{display:flex;align-items:center;gap:7px}
+.tracking-heart{border:1px solid rgba(120,158,200,.22);background:rgba(8,18,32,.75);border-radius:7px;min-width:31px;height:29px;padding:2px 6px;font-size:17px;line-height:1;cursor:pointer}
+.tracking-heart.is-tracked{border-color:rgba(255,80,105,.35);background:rgba(190,35,65,.1)}
+.duplicate-flag{border:1px solid rgba(230,177,111,.35);background:rgba(230,177,111,.1);color:#f0c98e;border-radius:6px;padding:4px 7px;font-size:9px;white-space:nowrap}
+.detail-heart-btn{font-size:20px;min-width:48px;justify-content:center}
+@media(max-width:600px){.tracking-switch{width:100%;justify-content:space-between}.tracking-tab{flex:1}.filter-row{align-items:center}}
