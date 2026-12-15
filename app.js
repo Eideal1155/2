@@ -50,12 +50,12 @@
     {name:"rooms",label:"تعداد اتاق",type:"number",min:0},
     {name:"unitFloor",label:"طبقه واحد",type:"text"},
     {name:"floors",label:"تعداد کل طبقات ساختمان",type:"number",min:0},
-    {name:"structure",label:"نوع سازه",type:"select",options:[["",""] ,["full","تمام شناژ"],["semi","نیمه اسکلت"],["demolition","کلنگی تخریبی"]]},
+    {name:"structure",label:"نوع سازه",type:"select",options:[["",""] ,["full","تمام شناژ"],["semi","نیمه اسکلت"],["demolition","کلنگی"]]},
     {name:"deed",label:"وضعیت سند",type:"select",options:[["",""] ,["yes","سند دارد"],["no","سند ندارد"]]},
-    {name:"elevator",label:"آسانسور",type:"select",options:[["",""] ,["yes","دارد"],["no","ندارد"]]},
-    {name:"parking",label:"پارکینگ",type:"select",options:[["",""] ,["yes","دارد"],["no","ندارد"],["yard","حیاط ماشین‌رو"]]},
-    {name:"storage",label:"انباری",type:"select",options:[["",""] ,["yes","دارد"],["no","ندارد"]]},
-    {name:"balcony",label:"بالکن",type:"select",options:[["",""] ,["yes","دارد"],["no","ندارد"]]},
+    {name:"elevator",label:"آسانسور",type:"select",options:[["",""] ,["yes","دارد"]]},
+    {name:"parking",label:"پارکینگ",type:"select",options:[["",""] ,["yes","دارد"],["yard","حیاط ماشین‌رو"]]},
+    {name:"storage",label:"انباری",type:"select",options:[["",""] ,["yes","دارد"]]},
+    {name:"balcony",label:"بالکن",type:"select",options:[["",""] ,["yes","دارد"]]},
     {name:"region",label:"منطقه",type:"text"},
     {name:"address",label:"آدرس",type:"textarea",full:true},
     {name:"price",label:"قیمت کل فروش (تومان)",type:"number",min:0,full:true},
@@ -83,7 +83,7 @@
     {name:"monthlyRent",label:"مبلغ اجاره",type:"number",min:0},
     {name:"floors",label:"تعداد طبقات",type:"number",min:0,showFor:"apartment"},
     {name:"unitFloor",label:"طبقه چند",type:"text",showFor:"apartment"},
-    {name:"parking",label:"پارکینگ",type:"select",options:[["yes","دارد"],["no","ندارد"],["yard","حیاط ماشین‌رو"]]},
+    {name:"parking",label:"پارکینگ",type:"select",options:[["yes","دارد"],["yard","حیاط ماشین‌رو"]]},
     {name:"rooms",label:"اتاق خواب",type:"number",min:0},
     {name:"area",label:"مساحت",type:"number",min:0},
     {name:"reception",label:"پذیرایی",type:"text"},
@@ -128,7 +128,7 @@
   function renderFilters(){
     const row=$("#filterRow");
     if(activeType==="building"){
-      row.innerHTML=`<label class="filter-chip">سند <select id="deedFilter"><option value="">همه</option><option value="yes">سند دارد</option><option value="no">سند ندارد</option></select></label><label class="filter-chip">سازه <select id="structureFilter"><option value="">همه</option><option value="full">تمام شناژ</option><option value="semi">نیمه اسکلت</option><option value="demolition">کلنگی تخریبی</option></select></label>`;
+      row.innerHTML=`<label class="filter-chip">سند <select id="deedFilter"><option value="">همه</option><option value="yes">سند دارد</option><option value="no">سند ندارد</option></select></label><label class="filter-chip">سازه <select id="structureFilter"><option value="">همه</option><option value="full">تمام شناژ</option><option value="semi">نیمه اسکلت</option><option value="demolition">کلنگی</option></select></label>`;
     }else if(activeType==="land"){
       row.innerHTML=`<label class="filter-chip">منطقه <input id="regionFilter" style="width:105px;background:transparent;border:0;color:#dceaff;outline:0;font:10px Vazirmatn"></label>`;
     }else{ row.innerHTML=""; }
@@ -300,7 +300,7 @@
     const isB=r.type==="building",isL=r.type==="land",isR=r.type==="rent";
     const propertyNames={apartment:"آپارتمان",house_villa:"خانه و ویلا",apartment_house:"آپارتمان و خانه",commercial:"مغازه و ملک تجاری",residential_commercial:"مسکونی و تجاری",other:"سایر"};
     const fields=isB?[
-      ["نوع فروش",r.saleType==="unit"?"فروش واحد":"فروش ساختمان"],["نوع ملک",propertyNames[r.propertyType]],["نام و نام خانوادگی مالک",r.seller],["شماره تماس",r.phone,"phone"],["مساحت ملک",r.area?`${fa(r.area)} متر مربع`:""],["مساحت زیربنا",r.builtArea?`${fa(r.builtArea)} متر مربع`:""],...(r.saleType==="unit"?[]:[["طول ملک",r.length],["عرض ملک",r.width]]),["سال ساخت",r.builtYear],["تعداد اتاق",r.rooms],["طبقه واحد",r.unitFloor],["تعداد کل طبقات",r.floors],["نوع سازه",r.structure==="full"?"تمام شناژ":r.structure==="semi"?"نیمه اسکلت":r.structure==="demolition"?"کلنگی تخریبی":""],["وضعیت سند",r.deed==="yes"?"دارد":r.deed==="no"?"ندارد":""],["آسانسور",r.elevator==="yes"?"دارد":r.elevator==="no"?"ندارد":""],["پارکینگ",r.parking==="yes"?"دارد":r.parking==="no"?"ندارد":r.parking==="yard"?"حیاط ماشین‌رو":""],["انباری",r.storage==="yes"?"دارد":r.storage==="no"?"ندارد":""],["بالکن",r.balcony==="yes"?"دارد":r.balcony==="no"?"ندارد":""],["منطقه",r.region],["قیمت کل فروش",r.price?money(r.price):""],["قیمت هر متر",r.pricePerMeter?money(r.pricePerMeter):""],["آدرس",r.address,"full"],["توضیحات",r.description,"full"]
+      ["نوع فروش",r.saleType==="unit"?"فروش واحد":"فروش ساختمان"],["نوع ملک",propertyNames[r.propertyType]],["نام و نام خانوادگی مالک",r.seller],["شماره تماس",r.phone,"phone"],["مساحت ملک",r.area?`${fa(r.area)} متر مربع`:""],["مساحت زیربنا",r.builtArea?`${fa(r.builtArea)} متر مربع`:""],...(r.saleType==="unit"?[]:[["طول ملک",r.length],["عرض ملک",r.width]]),["سال ساخت",r.builtYear],["تعداد اتاق",r.rooms],["طبقه واحد",r.unitFloor],["تعداد کل طبقات",r.floors],["نوع سازه",r.structure==="full"?"تمام شناژ":r.structure==="semi"?"نیمه اسکلت":r.structure==="demolition"?"کلنگی":""],["وضعیت سند",r.deed==="yes"?"دارد":r.deed==="no"?"ندارد":""],["آسانسور",r.elevator==="yes"?"دارد":r.elevator==="no"?"ندارد":""],["پارکینگ",r.parking==="yes"?"دارد":r.parking==="no"?"ندارد":r.parking==="yard"?"حیاط ماشین‌رو":""],["انباری",r.storage==="yes"?"دارد":r.storage==="no"?"ندارد":""],["بالکن",r.balcony==="yes"?"دارد":r.balcony==="no"?"ندارد":""],["منطقه",r.region],["قیمت کل فروش",r.price?money(r.price):""],["قیمت هر متر",r.pricePerMeter?money(r.pricePerMeter):""],["آدرس",r.address,"full"],["توضیحات",r.description,"full"]
     ]:isL?[
       ["بلوک یا باکس",r.block],["قطعه",r.plot],["شماره تماس",r.phone,"phone"],["قیمت کل زمین",r.dealAmount?money(r.dealAmount):""],["قیمت هر متر",r.pricePerMeter?money(r.pricePerMeter):""],["قیمت آخر",r.lastPrice?money(r.lastPrice):""],["نام و نام خانوادگی",r.person],["متراژ ملک",r.area?`${fa(r.area)} متر مربع`:""],["منطقه",r.region],["توضیحات",r.description,"full"]
     ]:[
@@ -342,7 +342,7 @@
     if(k==="parking")return v==="yes"?"دارد":v==="no"?"ندارد":v==="yard"?"حیاط ماشین‌رو":v;
     if(k==="entrance")return v==="shared"?"مشترک":v==="separate"?"مجزا":v;
     if(k==="cabinet")return ({full:"کامل",half:"نیمه",none:"ندارد"})[v]||v;
-    if(k==="structure")return v==="full"?"تمام شناژ":v==="semi"?"نیمه اسکلت":v==="demolition"?"کلنگی تخریبی":v;
+    if(k==="structure")return v==="full"?"تمام شناژ":v==="semi"?"نیمه اسکلت":v==="demolition"?"کلنگی":v;
     return String(v);
   };
   function printRecordHtml(r,index){
@@ -405,20 +405,37 @@
       const data=JSON.parse(await file.text());
       const incoming=Array.isArray(data)?data:data.records;
       if(!Array.isArray(incoming))throw new Error("ساختار فایل معتبر نیست.");
-      const valid=incoming.filter(r=>r&&["building","land","rent"].includes(r.type)&&typeof r==="object");
-      if(!valid.length&&incoming.length)throw new Error("هیچ رکورد معتبری در فایل پیدا نشد.");
-      const mode=confirm("برای بازیابی، «تأیید» را بزن تا اطلاعات فایل به اطلاعات فعلی اضافه شود.\nبرای جایگزینی کامل اطلاعات فعلی، «لغو» را بزن.");
-      if(mode){
-        const byId=new Map(records.map(r=>[r.id,r]));
-        valid.forEach(r=>byId.set(r.id||crypto.randomUUID(),{...r,id:r.id||crypto.randomUUID()}));
-        records=[...byId.values()];
-      }else{
-        if(!confirm("تمام اطلاعات فعلی جایگزین می‌شود. مطمئنی؟"))return;
-        records=valid.map(r=>({...r,id:r.id||crypto.randomUUID()}));
-      }
-      persist();refresh();showToast(`${fa(valid.length)} رکورد از فایل بازیابی شد.`);
-    }catch(e){showToast("بازیابی ناموفق بود: "+(e.message||"فایل JSON نامعتبر است."));}
-    finally{$("#restoreInput").value="";}
+      const valid=incoming.filter(r=>r&&typeof r==="object"&&["building","land","rent"].includes(r.type));
+      if(!valid.length)throw new Error("هیچ رکورد معتبری در فایل پیدا نشد.");
+
+      // Restore is strictly additive: never replace, clear, or delete current records.
+      if(!confirm("اطلاعات جدید اضافه شود؟"))return;
+
+      const usedIds=new Set(records.map(r=>String(r.id)));
+      const makeId=()=> (
+        (typeof crypto!=="undefined"&&crypto.randomUUID)
+          ?crypto.randomUUID()
+          :`restored-${Date.now()}-${Math.random().toString(36).slice(2)}`
+      );
+      valid.forEach(source=>{
+        const item={...source};
+        let id=item.id?String(item.id):"";
+        if(!id||usedIds.has(id)){
+          do{id=makeId();}while(usedIds.has(id));
+        }
+        usedIds.add(id);
+        item.id=id;
+        records.push(item);
+      });
+
+      persist();
+      refresh();
+      showToast(`${fa(valid.length)} رکورد جدید اضافه شد؛ اطلاعات قبلی حفظ شدند.`);
+    }catch(e){
+      showToast("بازیابی ناموفق بود: "+(e.message||"فایل JSON نامعتبر است."));
+    }finally{
+      $("#restoreInput").value="";
+    }
   }
 
   $("#addBtn").addEventListener("click",()=>{openModal("typeModal");history.pushState({idealModal:"typeModal"},"","#new");});
