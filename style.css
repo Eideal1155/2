@@ -186,16 +186,24 @@ small{font-size:calc(1em + 1px)!important}
 @media(max-width:600px){.tracking-switch{width:100%;justify-content:space-between}.tracking-tab{flex:1}.filter-row{align-items:center}}
 
 
-/* انتخاب چندتایی برای حذف گروهی */
-.bulk-delete-modal{width:min(100%,760px)}
-.bulk-delete-select-all{display:flex;align-items:center;gap:9px;margin:14px 0;padding:10px 12px;border:1px solid rgba(105,155,209,.2);border-radius:9px;font-size:12px;cursor:pointer}
-.bulk-delete-select-all input,.bulk-delete-choice input{width:18px;height:18px;accent-color:var(--gold,#d5ad63);flex:none}
-.bulk-delete-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:42vh;overflow:auto;padding:2px}
-.bulk-delete-choice{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid rgba(105,155,209,.2);border-radius:10px;background:rgba(7,14,26,.35);cursor:pointer;min-width:0}
-.bulk-delete-choice span{display:flex;flex-direction:column;gap:3px;min-width:0}
-.bulk-delete-choice b{font-size:9px;color:#9db7d4}
-.bulk-delete-choice strong{font-size:12px;color:#edf4fd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bulk-delete-choice small{font-size:10px;color:#a9bdd5}
-.bulk-delete-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:13px;border-top:1px solid rgba(102,148,197,.14);font-size:12px}
-.bulk-delete-open-btn{border-color:rgba(228,104,111,.3);color:#f0b0b4}
-@media(max-width:600px){.bulk-delete-items{grid-template-columns:1fr}.bulk-delete-footer .btn{width:100%}}
+/* انتخاب و حذف گروهی فایل‌ها */
+.bulk-select-mode-btn,.bulk-delete-btn{height:42px;padding:0 12px;border:1px solid rgba(100,157,220,.22);border-radius:10px;background:rgba(17,31,52,.85);color:#c6d9ee;font:600 11px Vazirmatn;cursor:pointer;white-space:nowrap}
+.bulk-select-mode-btn.active{border-color:rgba(215,182,106,.55);color:#f0d49b;background:rgba(60,48,27,.35)}
+.bulk-delete-btn{border-color:rgba(228,104,111,.35);background:rgba(100,28,38,.28);color:#f2a4a9}
+.bulk-delete-btn[hidden]{display:none!important}
+.bulk-record-check{width:17px;height:17px;accent-color:#d7b66a;cursor:pointer;flex:none}
+.property-card:has(.bulk-record-check:checked){outline:2px solid rgba(215,182,106,.65);outline-offset:2px}
+@media(max-width:600px){.bulk-select-mode-btn,.bulk-delete-btn{height:39px;padding:0 8px;font-size:10px}}
+
+/* فقط چیدمان چاپ؛ رنگ‌ها و ظاهر روشن قبلی بدون تغییر */
+.print-layout{display:flex;flex-direction:column;gap:9px}
+.print-group{display:grid;gap:8px 14px;min-width:0}
+.print-group .item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.print-group .item span{white-space:normal}
+.print-building .print-top-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.print-building .print-top-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.print-building .print-middle{grid-template-columns:repeat(2,minmax(0,1fr))}
+.print-building .print-bottom-stack{grid-template-columns:1fr}
+.print-land .print-stack,.print-rent .print-stack{grid-template-columns:1fr}
+.print-land .print-middle,.print-rent .print-middle{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:560px){.print-building .print-top-three{grid-template-columns:repeat(3,minmax(0,1fr))}.print-building .print-top-two{grid-template-columns:repeat(2,minmax(0,1fr))}}

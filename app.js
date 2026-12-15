@@ -33,6 +33,8 @@
   let editingId = null;
   let sortReversed = false;
   let trackingView = "all";
+  let bulkDeleteMode = false;
+  const bulkDeleteIds = new Set();
   let toastTimer;
   let activeCalendar=null;
   let listScrollY=0;
@@ -216,12 +218,15 @@
       const details=isR?[["نوع ملک",title],["مساحت",r.area?`${fa(r.area)} متر`:""],["اتاق خواب",r.rooms?fa(r.rooms):""]]:isB?[["مساحت",r.area?`${fa(r.area)} متر`:""],["اتاق",r.rooms?fa(r.rooms):""],["طبقه",r.unitFloor||""],["منطقه",r.region||""]]:[["منطقه",r.region||""],["متراژ",r.area?`${fa(r.area)} متر`:""]];
       const price=isR?money(r.deposit):isB?money(r.price):money(Number(r.lastPrice)||Number(r.dealAmount));
       const card=document.createElement("article");card.className=`property-card ${isL?"land-card":isR?"rent-card":""}`;
-      card.innerHTML=`<div class="card-head"><span class="card-kind">${isB?"▦ ساختمان":isL?"◇ زمین":"⌂ اجاره"}</span><span class="card-head-actions">${duplicateIds.has(r.id)?'<span class="duplicate-flag">تکراری</span>':""}<button type="button" class="tracking-heart ${r.tracking==="track"?"is-tracked":""}" aria-label="تغییر وضعیت قلب" title="${r.tracking==="track"?"❤️":"♡"}">${r.tracking==="track"?"❤️":"♡"}</button><span class="card-status">${escapeHtml(status)}</span></span></div>
+      card.innerHTML=`<div class="card-head"><span class="card-kind">${isB?"▦ ساختمان":isL?"◇ زمین":"⌂ اجاره"}</span><span class="card-head-actions">${bulkDeleteMode?`<input class="bulk-record-check" type="checkbox" aria-label="انتخاب برای حذف" data-record-id="${escapeHtml(r.id)}" ${bulkDeleteIds.has(r.id)?"checked":""}>`:""}${duplicateIds.has(r.id)?'<span class="duplicate-flag">تکراری</span>':""}<button type="button" class="tracking-heart ${r.tracking==="track"?"is-tracked":""}" aria-label="تغییر وضعیت قلب" title="${r.tracking==="track"?"❤️":"♡"}">${r.tracking==="track"?"❤️":"♡"}</button><span class="card-status">${escapeHtml(status)}</span></span></div>
       <h3 class="card-name" title="${escapeHtml(title)}">${escapeHtml(title)}</h3><div class="card-person">${escapeHtml(person||"")}</div>
       <div class="card-details">${details.filter(d=>d[1]).map(d=>`<div class="card-detail"><small>${d[0]}</small><b>${escapeHtml(d[1])}</b></div>`).join("")}</div>
       ${isR?((r.deposit||r.monthlyRent)?`<div class="card-rent-prices">${r.deposit?`<div><small>رهن</small><b>${escapeHtml(money(r.deposit))}</b></div>`:""}${r.monthlyRent?`<div><small>اجاره</small><b>${escapeHtml(money(r.monthlyRent))}</b></div>`:""}</div>`:""):(isB?r.price:r.lastPrice||r.dealAmount)?`<div class="card-price"><small>قیمت</small><b>${escapeHtml(price)}</b></div>`:""}
       <div class="card-foot"><span>${r.phone?`<a class="phone-link" href="tel:${escapeHtml(normalizePhone(r.phone))}">☎ ${escapeHtml(r.phone)}</a>`:""}</span><span>مشاهده جزئیات ←</span></div>`;
-      card.addEventListener("click",()=>showDetails(r.id));
+      card.addEventListener("click",()=>{if(!bulkDeleteMode)showDetails(r.id);});
+      const bulkCheck=card.querySelector(".bulk-record-check");
+      if(bulkCheck)bulkCheck.addEventListener("click",e=>e.stopPropagation());
+      if(bulkCheck)bulkCheck.addEventListener("change",e=>{e.stopPropagation();if(e.target.checked)bulkDeleteIds.add(r.id);else bulkDeleteIds.delete(r.id);updateBulkDeleteControls();});
       card.querySelector(".tracking-heart").addEventListener("click",e=>{e.stopPropagation();const item=records.find(x=>x.id===r.id);if(!item)return;item.tracking=item.tracking==="track"?"untrack":"track";persist();renderCards();});
       card.querySelectorAll(".phone-link").forEach(a=>a.addEventListener("click",e=>e.stopPropagation()));
       grid.appendChild(card);
@@ -347,38 +352,40 @@
   };
   function printRecordHtml(r,index){
     const typeName=r.type==="building"?"ساختمان":r.type==="land"?"زمین":"اجاره";
-    const keys=Object.keys(r).filter(k=>k!=="media"&&printLabels[k]&&r[k]!==undefined&&r[k]!==null&&r[k]!==""&&!(r.type==="land"&&["structure","deed","elevator","storage","parking","balcony"].includes(k)));
+    const entries=Object.entries(r).filter(([k,v])=>k!=="media"&&!(r.type==="land"&&["structure","deed","elevator","storage","parking","balcony"].includes(k))&&printLabels[k]&&v!==undefined&&v!==null&&v!=="");
+    const renderItems=keys=>entries.filter(([k])=>keys.includes(k)).map(([k,v])=>`<div class="item"><span>${escapeHtml(printLabels[k])}</span><b>${escapeHtml(printValue(k,v,r))}</b></div>`).join("");
     const used=new Set();
-    const makeItem=k=>{
-      if(!keys.includes(k)||used.has(k))return "";
-      used.add(k);
-      return `<div class="item item-${escapeHtml(k)}"><span>${escapeHtml(printLabels[k])}</span><b>${escapeHtml(printValue(k,r[k],r))}</b></div>`;
-    };
-    const group=(className,groupKeys)=>{
-      const content=groupKeys.map(makeItem).join("");
-      return content?`<div class="print-group ${className}">${content}</div>`:"";
-    };
+    const group=(name,keys,extra="")=>{const html=renderItems(keys);keys.forEach(k=>used.add(k));return html?`<div class="print-group ${extra}">${html}</div>`:"";};
     let layout="";
     if(r.type==="building"){
-      layout=group("building-top",["region","address","price","area","builtArea"])
-        +group("print-middle",keys.filter(k=>!["region","address","price","area","builtArea","seller","phone"].includes(k)))
-        +group("building-bottom",["seller","phone"]);
+      layout+=group("top-three",["region","address","price"],"print-top-three");
+      layout+=group("top-two",["area","builtArea"],"print-top-two");
+      const bottomA=["seller","phone"],bottomB=["recordDate","description"];
+      const middle=entries.map(([k])=>k).filter(k=>!new Set([..."region,address,price,area,builtArea,seller,phone,recordDate,description".split(",")]).has(k));
+      layout+=group("middle",middle,"print-middle");
+      layout+=group("bottom-person",bottomA,"print-bottom-stack");
+      layout+=group("bottom-notes",bottomB,"print-bottom-stack");
     }else if(r.type==="land"){
-      layout=group("land-block",["block","plot"])
-        +group("land-contact",["person","phone"])
-        +group("land-main",["region","dealAmount","lastPrice","pricePerMeter","area"])
-        +group("print-middle",keys.filter(k=>!["block","plot","person","phone","region","dealAmount","lastPrice","pricePerMeter","area","description","recordDate"].includes(k)))
-        +group("print-bottom",["description","recordDate"]);
+      layout+=group("land-ids",["block","plot"],"print-stack");
+      layout+=group("land-contact",["person","phone"],"print-stack");
+      layout+=group("land-main",["region","dealAmount","pricePerMeter","lastPrice","area"],"print-stack");
+      const bottom=["description","recordDate"];
+      const middle=entries.map(([k])=>k).filter(k=>!new Set(["block","plot","person","phone","region","dealAmount","pricePerMeter","lastPrice","area",...bottom]).has(k));
+      layout+=group("middle",middle,"print-middle");
+      layout+=group("land-bottom",bottom,"print-stack");
     }else{
-      layout=group("rent-contact",["person","phone"])
-        +group("rent-money",["deposit","monthlyRent"])
-        +group("rent-address",["area","address"])
-        +group("print-middle",keys.filter(k=>!["person","phone","deposit","monthlyRent","area","address","description","recordDate"].includes(k)))
-        +group("print-bottom",["description","recordDate"]);
+      layout+=group("rent-contact",["person","phone"],"print-stack");
+      layout+=group("rent-prices",["deposit","monthlyRent"],"print-stack");
+      const bottom=["description","recordDate"];
+      const after=["area","address"];
+      const middle=entries.map(([k])=>k).filter(k=>!new Set(["person","phone","deposit","monthlyRent",...bottom,...after]).has(k));
+      layout+=group("middle",middle,"print-middle");
+      layout+=group("rent-area-address",after,"print-stack");
+      layout+=group("rent-bottom",bottom,"print-stack");
     }
-    // Any recognized field not explicitly assigned above is still printed.
-    layout+=group("print-middle print-leftovers",keys.filter(k=>!used.has(k)));
-    return `<section class="record record-${r.type}"><header><strong>${fa(index+1)}. ${typeName}</strong></header><div class="print-groups">${layout}</div></section>`;
+    const leftovers=entries.map(([k])=>k).filter(k=>!used.has(k));
+    if(leftovers.length)layout+=group("remaining",leftovers,"print-middle");
+    return `<section class="record"><header><strong>${fa(index+1)}. ${typeName}</strong><small>${escapeHtml(r.recordDate||"")}</small></header><div class="grid print-layout print-${r.type}">${layout}</div></section>`;
   }
   function doPrint(mode){
     let selected=[];
@@ -402,8 +409,6 @@
       .record header{display:flex;justify-content:space-between;border-bottom:2px solid #d9eaf2;padding-bottom:8px;margin-bottom:10px;color:#245b78}
       .record header small{color:#60788a}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
       .item{display:flex;gap:8px;font-size:12px;line-height:1.8;min-width:0;padding:4px 7px;border-radius:6px;background:#f1f7fa}.item.full{grid-column:1/-1}.item span{color:#547184;white-space:nowrap}.item b{font-weight:600;color:#243447;overflow-wrap:anywhere;white-space:pre-wrap}
-      .print-groups{display:flex;flex-direction:column;gap:8px}.print-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;min-width:0}.print-group .item{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;min-width:0}.print-group .item span{white-space:normal}.print-group .item b{width:100%;text-align:center}.print-group.building-top{grid-template-columns:repeat(3,minmax(0,1fr))}.print-group.building-bottom{display:flex;flex-direction:column;align-items:stretch;width:50%;min-width:0}.print-group.land-block,.print-group.land-contact,.print-group.land-main,.print-group.rent-contact,.print-group.rent-money,.print-group.rent-address,.print-group.print-bottom{display:flex;flex-direction:column;align-items:stretch;width:100%}.print-group.print-middle{justify-items:stretch}
-      @media(max-width:600px){.print-group.building-top{grid-template-columns:repeat(3,minmax(0,1fr))}.print-group.building-bottom{width:65%}}
       @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:10mm;background:#f4f8fc}.record{break-inside:avoid}}
     </style></head><body><h1>گزارش املاک ایده آل</h1><div class="meta">تعداد فایل: ${fa(selected.length)} | تاریخ چاپ: ${escapeHtml(jalaliString(new Date()))}</div>${body}</body></html>`);
     w.document.close();
@@ -418,34 +423,21 @@
     }).join("")||'<p class="modal-subtitle">هنوز فایلی ثبت نشده است.</p>';
   }
 
-  function renderBulkDeleteSelection(){
-    const category=$("#bulkDeleteType")?.value||"all";
-    const list=records.filter(r=>category==="all"||r.type===category);
-    const el=$("#bulkDeleteItems");
-    el.innerHTML=list.map(r=>{
-      const kind=r.type==="building"?"ساختمان":r.type==="land"?"زمین":"اجاره";
-      const name=r.person||r.seller||r.address||r.region||r.plot||kind;
-      return `<label class="bulk-delete-choice"><input type="checkbox" value="${escapeHtml(r.id)}"><span><b>${kind}</b><strong>${escapeHtml(name)}</strong><small>${escapeHtml(r.phone||"")} ${r.recordDate?"· "+escapeHtml(r.recordDate):""}</small></span></label>`;
-    }).join("")||'<p class="modal-subtitle">موردی برای نمایش وجود ندارد.</p>';
-    $("#bulkDeleteSelectAll").checked=false;
-    updateBulkDeleteCount();
+  function updateBulkDeleteControls(){
+    const button=$("#deleteBulkSelectedBtn"),toggle=$("#bulkSelectModeBtn");
+    if(toggle){toggle.classList.toggle("active",bulkDeleteMode);toggle.textContent=bulkDeleteMode?"پایان انتخاب":"انتخاب چندتایی";}
+    if(button){button.hidden=bulkDeleteIds.size===0;button.textContent=`حذف انتخاب‌شده‌ها (${fa(bulkDeleteIds.size)})`;}
   }
-  function updateBulkDeleteCount(){
-    const count=$$("#bulkDeleteItems input:checked").length;
-    $("#bulkDeleteCount").textContent=fa(count);
-    const boxes=$$("#bulkDeleteItems input[type=checkbox]");
-    $("#bulkDeleteSelectAll").checked=boxes.length>0&&boxes.every(x=>x.checked);
+  function deleteBulkSelected(){
+    if(!bulkDeleteIds.size)return;
+    const count=bulkDeleteIds.size;
+    if(!confirm(`${fa(count)} فایل انتخاب‌شده حذف شوند؟ این کار قابل بازگشت نیست.`))return;
+    records=records.filter(r=>!bulkDeleteIds.has(r.id));
+    bulkDeleteIds.clear();
+    persist();refresh();updateBulkDeleteControls();
+    showToast(`${fa(count)} فایل انتخاب‌شده حذف شدند.`);
   }
-  function deleteSelectedRecords(){
-    const ids=new Set($$("#bulkDeleteItems input:checked").map(x=>x.value));
-    if(!ids.size){showToast("ابتدا فایل‌هایی را برای حذف انتخاب کن.");return;}
-    if(!confirm(`${fa(ids.size)} فایل انتخاب شده حذف شوند؟ این کار قابل بازگشت نیست.`))return;
-    records=records.filter(r=>!ids.has(String(r.id)));
-    persist();refresh();renderBulkDeleteSelection();closeModal("bulkDeleteModal");
-    showToast(`${fa(ids.size)} فایل انتخاب‌شده حذف شد.`);
-  }
-
-  function refresh(){renderStats();renderCards();}
+  function refresh(){renderStats();renderCards();updateBulkDeleteControls();}
   function backup(){
     const payload={app:"RealEstateNetwork",version:1,exportedAt:today(),records};
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
@@ -503,6 +495,8 @@
   $("#searchInput").addEventListener("input",renderCards);$("#sortSelect").addEventListener("change",()=>{sortReversed=false;updateSortButton();renderCards();});
   $("#sortReverseBtn").addEventListener("click",()=>{sortReversed=!sortReversed;updateSortButton();renderCards();});
   $("#similarRecordsBtn").addEventListener("click",showSimilarRecords);
+  $("#bulkSelectModeBtn").addEventListener("click",()=>{bulkDeleteMode=!bulkDeleteMode;if(!bulkDeleteMode)bulkDeleteIds.clear();renderCards();updateBulkDeleteControls();});
+  $("#deleteBulkSelectedBtn").addEventListener("click",deleteBulkSelected);
   $("#resetFilters").addEventListener("click",()=>{$("#searchInput").value="";renderFilters();renderCards();});
   $("#backupBtn").addEventListener("click",backup);
   $("#printBtn").addEventListener("click",()=>{renderPrintSelection();openModal("printModal");});
@@ -510,11 +504,6 @@
   $("#printAllBtn").addEventListener("click",()=>doPrint("all"));
   $("#printTrackingBtn").addEventListener("click",()=>doPrint("tracking"));
   $("#printSelectedBtn").addEventListener("click",()=>doPrint("selected"));
-  $("#bulkDeleteBtn").addEventListener("click",()=>{renderBulkDeleteSelection();openModal("bulkDeleteModal");});
-  $("#bulkDeleteType").addEventListener("change",renderBulkDeleteSelection);
-  $("#bulkDeleteSelectAll").addEventListener("change",e=>{$$("#bulkDeleteItems input[type=checkbox]").forEach(c=>c.checked=e.target.checked);updateBulkDeleteCount();});
-  $("#bulkDeleteItems").addEventListener("change",updateBulkDeleteCount);
-  $("#bulkDeleteConfirmBtn").addEventListener("click",deleteSelectedRecords);
   $("#restoreBtn").addEventListener("click",()=>$("#restoreInput").click());
   $("#restoreInput").addEventListener("change",e=>restore(e.target.files[0]));
   $("#propertyForm").addEventListener("submit",e=>{
