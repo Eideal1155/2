@@ -119,15 +119,10 @@
       </div>
       <h3 class="print-select-title">انتخابی</h3>
       <p class="modal-subtitle">فایل‌هایی را که می‌خواهی در PDF باشند انتخاب کن.</p>
+      <label class="print-select-all"><input type="checkbox" id="printSelectAll"> انتخاب همه موارد این دسته</label>
       <div id="printSelection" class="print-selection"></div>
       <button class="btn btn-primary print-selected-btn" id="printSelectedBtn" type="button">چاپ موارد انتخاب‌شده</button>
-      <div class="bulk-delete-section">
-        <h3 class="print-select-title">حذف چند فایل باهم</h3>
-        <p class="modal-subtitle">فایل‌های موردنظر را انتخاب کن؛ فقط پس از تأیید تو حذف می‌شوند.</p>
-        <label class="bulk-select-all"><input type="checkbox" id="bulkDeleteSelectAll"> انتخاب همه موارد نمایش‌داده‌شده</label>
-        <div id="bulkDeleteSelection" class="print-selection"></div>
-        <button class="btn danger-btn bulk-delete-btn" id="bulkDeleteBtn" type="button">حذف فایل‌های انتخاب‌شده</button>
-      </div>
+      <button class="btn danger-btn print-delete-btn" id="deleteSelectedBtn" type="button">حذف موارد انتخاب‌شده</button>
     </section>
   </div>
   <div class="modal-backdrop" id="similarRecordsModal" hidden>
