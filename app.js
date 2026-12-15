@@ -347,37 +347,38 @@
   };
   function printRecordHtml(r,index){
     const typeName=r.type==="building"?"ساختمان":r.type==="land"?"زمین":"اجاره";
-    const values={};
-    Object.entries(r).forEach(([k,v])=>{
-      if(k==="media"||(r.type==="land"&&["structure","deed","elevator","storage","parking","balcony"].includes(k)))return;
-      if(!printLabels[k]||v===undefined||v===null||v==="")return;
-      values[k]=`<div class="item"><span>${escapeHtml(printLabels[k])}</span><b>${escapeHtml(printValue(k,v,r))}</b></div>`;
-    });
-    const take=(keys)=>keys.filter(k=>values[k]).map(k=>{const v=values[k];delete values[k];return v;});
-    const group=(keys,cls="stack")=>{
-      const items=take(keys);
-      return items.length?`<div class="print-group ${cls}">${items.join("")}</div>`:"";
+    const entries=Object.entries(r).filter(([k,v])=>k!=="media"&&!(r.type==="land"&&["structure","deed","elevator","storage","parking","balcony"].includes(k))&&printLabels[k]&&v!==undefined&&v!==null&&v!=="");
+    const used=new Set();
+    const renderGroup=(keys,cls="")=>{
+      const items=keys.map(k=>entries.find(([key])=>key===k)).filter(Boolean);
+      items.forEach(([k])=>used.add(k));
+      if(!items.length)return "";
+      return `<div class="print-group ${cls}">${items.map(([k,v])=>`<div class="item"><span>${escapeHtml(printLabels[k])}</span><b>${escapeHtml(printValue(k,v,r))}</b></div>`).join("")}</div>`;
     };
     let layout="";
     if(r.type==="building"){
-      layout+=group(["region","address","price"],"top-three");
-      layout+=group(["area","builtArea"],"top-two");
-      layout+=group(["seller","phone"],"contact-stack");
-      layout+=group(["recordDate","description","builtYear","propertyType","saleType","length","width","rooms","unitFloor","floors","structure","deed","elevator","parking","storage","balcony","pricePerMeter"],"center-info");
+      layout+=renderGroup(["region","address","price"],"top-three");
+      layout+=renderGroup(["area","builtArea"],"top-two");
+      const middle=entries.filter(([k])=>!["region","address","price","area","builtArea","seller","person","phone"].includes(k)).map(([k])=>k);
+      layout+=renderGroup(middle,"middle");
+      layout+=renderGroup(["seller","phone"],"bottom-stack");
     }else if(r.type==="land"){
-      layout+=group(["block","plot"],"stack");
-      layout+=group(["person","phone"],"contact-stack");
-      layout+=group(["region","dealAmount","pricePerMeter","lastPrice","area"],"stack");
-      layout+=group(["description","recordDate"],"stack");
+      layout+=renderGroup(["block","plot"],"stack");
+      layout+=renderGroup(["person","phone"],"stack");
+      layout+=renderGroup(["region","dealAmount","lastPrice","pricePerMeter","area"],"stack");
+      const middle=entries.filter(([k])=>!["block","plot","person","phone","region","dealAmount","lastPrice","pricePerMeter","area","description","recordDate"].includes(k)).map(([k])=>k);
+      layout+=renderGroup(middle,"middle");
+      layout+=renderGroup(["description","recordDate"],"stack bottom-stack");
     }else{
-      layout+=group(["person","phone"],"contact-stack");
-      layout+=group(["deposit","monthlyRent"],"stack");
-      layout+=group(["area","address"],"stack");
-      layout+=group(["description","recordDate"],"stack");
-      layout+=group(["rentIntent","propertyType","floors","unitFloor","parking","rooms","reception","entrance","cabinet","vacateDate"],"center-info");
+      layout+=renderGroup(["person","phone"],"stack");
+      layout+=renderGroup(["deposit","monthlyRent"],"stack");
+      layout+=renderGroup(["area","address"],"stack");
+      const middle=entries.filter(([k])=>!["person","phone","deposit","monthlyRent","area","address","description","recordDate"].includes(k)).map(([k])=>k);
+      layout+=renderGroup(middle,"middle");
+      layout+=renderGroup(["description","recordDate"],"stack bottom-stack");
     }
-    const leftovers=Object.keys(values);
-    if(leftovers.length)layout+=group(leftovers,"center-info");
+    // Keep any future/less-common fields visible even if they are not in a preferred group.
+    layout+=renderGroup(entries.filter(([k])=>!used.has(k)).map(([k])=>k),"middle");
     return `<section class="record"><header><strong>${fa(index+1)}. ${typeName}</strong><small>${escapeHtml(r.recordDate||"")}</small></header><div class="print-layout">${layout}</div></section>`;
   }
   function doPrint(mode){
@@ -398,19 +399,11 @@
     w.document.write(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>گزارش املاک</title><style>
       *{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#243447;margin:22px;direction:rtl;background:#f4f8fc}
       h1{font-size:21px;text-align:center;color:#245b78;margin:0 0 8px}.meta{text-align:center;color:#60788a;font-size:11px;margin-bottom:22px}
-      .record{break-inside:avoid;border:2.5px solid #9bb9cb;border-radius:10px;padding:14px;margin:0 0 16px;background:#fff}
-      .record header{display:flex;justify-content:space-between;border-bottom:3px solid #a9c5d6;padding-bottom:9px;margin-bottom:12px;color:#245b78}
-      .record header small{color:#60788a}.print-layout{display:flex;flex-direction:column;gap:10px}
-      .print-group{display:grid;gap:7px 12px;min-width:0}
-      .print-group.top-three{grid-template-columns:repeat(3,minmax(0,1fr))}
-      .print-group.top-two{grid-template-columns:repeat(2,minmax(0,1fr))}
-      .print-group.stack,.print-group.contact-stack{grid-template-columns:1fr}
-      .print-group.center-info{grid-template-columns:repeat(2,minmax(0,1fr));justify-items:stretch;text-align:center}
-      .item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;font-size:13px;line-height:1.9;min-width:0;padding:7px 9px;border:1px solid #d5e2e9;border-radius:7px;background:#f1f7fa}
-      .item span{color:#547184;font-weight:600}.item b{font-weight:700;color:#243447;overflow-wrap:anywhere;white-space:pre-wrap}
-      .print-group.stack .item,.print-group.contact-stack .item{width:100%}
-      .print-group.center-info .item{align-items:center;text-align:center}
-      @media(max-width:650px){.print-group.top-three{grid-template-columns:1fr}.print-group.top-two{grid-template-columns:1fr}}
+      .record{break-inside:avoid;border:1px solid #c9dce8;border-radius:10px;padding:12px;margin:0 0 14px;background:#fff}
+      .record header{display:flex;justify-content:space-between;border-bottom:2px solid #d9eaf2;padding-bottom:8px;margin-bottom:10px;color:#245b78}
+      .record header small{color:#60788a}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+      .item{display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:2;min-width:0;padding:6px 9px;border:1.5px solid #c9dce8;border-radius:6px;background:#f1f7fa}.item.full{grid-column:1/-1}.item span{color:#547184;white-space:normal}.item b{font-weight:600;color:#243447;overflow-wrap:anywhere;white-space:pre-wrap}
+      .print-layout{display:flex;flex-direction:column;gap:8px}.print-group{display:grid;gap:7px 12px;min-width:0}.print-group.top-three{grid-template-columns:repeat(3,minmax(0,1fr))}.print-group.top-two{grid-template-columns:repeat(2,minmax(0,1fr))}.print-group.stack,.print-group.bottom-stack{grid-template-columns:1fr}.print-group.middle{grid-template-columns:repeat(2,minmax(0,1fr));text-align:center}.print-group.middle .item{align-items:center;justify-content:center}.record{border-width:2px}.record header{border-bottom-width:3px}
       @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:10mm;background:#f4f8fc}.record{break-inside:avoid}}
     </style></head><body><h1>گزارش املاک ایده آل</h1><div class="meta">تعداد فایل: ${fa(selected.length)} | تاریخ چاپ: ${escapeHtml(jalaliString(new Date()))}</div>${body}</body></html>`);
     w.document.close();
@@ -422,6 +415,12 @@
       const kind=r.type==="building"?"ساختمان":r.type==="land"?"زمین":"اجاره";
       const name=r.address||r.region||r.person||r.seller||r.plot||kind;
       return `<label class="print-choice"><input type="checkbox" value="${escapeHtml(r.id)}"><span>${kind} - ${escapeHtml(name)} <small>${escapeHtml(r.recordDate||"")}</small></span></label>`;
+    }).join("")||'<p class="modal-subtitle">هنوز فایلی ثبت نشده است.</p>';
+    const bulk=$("#bulkDeleteSelection");
+    if(bulk)bulk.innerHTML=records.map(r=>{
+      const kind=r.type==="building"?"ساختمان":r.type==="land"?"زمین":"اجاره";
+      const name=r.address||r.region||r.person||r.seller||r.plot||kind;
+      return `<label class="print-choice"><input type="checkbox" data-delete-id="${escapeHtml(r.id)}"><span>${kind} - ${escapeHtml(name)} <small>${escapeHtml(r.recordDate||"")}</small></span></label>`;
     }).join("")||'<p class="modal-subtitle">هنوز فایلی ثبت نشده است.</p>';
   }
 
@@ -490,6 +489,22 @@
   $("#printAllBtn").addEventListener("click",()=>doPrint("all"));
   $("#printTrackingBtn").addEventListener("click",()=>doPrint("tracking"));
   $("#printSelectedBtn").addEventListener("click",()=>doPrint("selected"));
+  $("#printCategory").addEventListener("change",()=>{
+    const category=$("#printCategory").value;
+    $$("#printSelection .print-choice").forEach(el=>{const input=el.querySelector("input");const r=records.find(x=>x.id===input?.value);el.hidden=!!(category!=="all"&&r?.type!==category);});
+    $$("#bulkDeleteSelection .print-choice").forEach(el=>{const input=el.querySelector("input");const r=records.find(x=>x.id===input?.dataset.deleteId);el.hidden=!!(category!=="all"&&r?.type!==category);if(el.hidden&&input)input.checked=false;});
+    $("#bulkDeleteSelectAll").checked=false;
+  });
+  $("#bulkDeleteSelectAll").addEventListener("change",e=>{$$("#bulkDeleteSelection input[data-delete-id]").forEach(c=>{if(!c.closest(".print-choice").hidden)c.checked=e.target.checked;});});
+  $("#bulkDeleteBtn").addEventListener("click",()=>{
+    const ids=new Set($$("#bulkDeleteSelection input[data-delete-id]:checked").filter(c=>!c.closest(".print-choice")?.hidden).map(c=>c.dataset.deleteId));
+    if(!ids.size){showToast("برای حذف، ابتدا فایل‌ها را انتخاب کن.");return;}
+    if(!confirm(`${fa(ids.size)} فایل انتخاب شده حذف شوند؟ این کار قابل بازگشت نیست.`))return;
+    records=records.filter(r=>!ids.has(String(r.id)));
+    persist();renderPrintSelection();refresh();
+    $("#bulkDeleteSelectAll").checked=false;
+    showToast(`${fa(ids.size)} فایل حذف شد.`);
+  });
   $("#restoreBtn").addEventListener("click",()=>$("#restoreInput").click());
   $("#restoreInput").addEventListener("change",e=>restore(e.target.files[0]));
   $("#propertyForm").addEventListener("submit",e=>{

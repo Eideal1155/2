@@ -184,3 +184,20 @@ small{font-size:calc(1em + 1px)!important}
 .duplicate-flag{border:1px solid rgba(230,177,111,.35);background:rgba(230,177,111,.1);color:#f0c98e;border-radius:6px;padding:4px 7px;font-size:9px;white-space:nowrap}
 .detail-heart-btn{font-size:20px;min-width:48px;justify-content:center}
 @media(max-width:600px){.tracking-switch{width:100%;justify-content:space-between}.tracking-tab{flex:1}.filter-row{align-items:center}}
+
+
+/* Print layout refinements: preserve the existing print palette and borders. */
+@media print {
+  .print-layout{display:flex;flex-direction:column;gap:8px}
+  .print-group{display:grid;gap:7px 12px;min-width:0}
+  .print-group.top-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .print-group.top-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .print-group.stack,.print-group.bottom-stack{grid-template-columns:1fr}
+  .print-group.middle{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .item{font-size:14px!important;line-height:2!important;padding:6px 9px!important;border:1.5px solid #c9dce8!important}
+  .item span{white-space:normal!important}
+}
+.bulk-delete-section{margin-top:22px;padding-top:16px;border-top:2px solid var(--border,#26334b)}
+.bulk-select-all{display:flex;align-items:center;gap:8px;margin:8px 2px 10px;font-size:13px;cursor:pointer}
+.bulk-select-all input{width:18px;height:18px;accent-color:var(--gold,#d5ad63)}
+.bulk-delete-btn{width:100%;margin-top:12px}
