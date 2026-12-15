@@ -347,13 +347,38 @@
   };
   function printRecordHtml(r,index){
     const typeName=r.type==="building"?"ساختمان":r.type==="land"?"زمین":"اجاره";
-    const pairs=[];
+    const values={};
     Object.entries(r).forEach(([k,v])=>{
       if(k==="media"||(r.type==="land"&&["structure","deed","elevator","storage","parking","balcony"].includes(k)))return;
       if(!printLabels[k]||v===undefined||v===null||v==="")return;
-      pairs.push(`<div class="item ${["block","plot"].includes(k)?"full":""}"><span>${escapeHtml(printLabels[k])}</span><b>${escapeHtml(printValue(k,v,r))}</b></div>`);
+      values[k]=`<div class="item"><span>${escapeHtml(printLabels[k])}</span><b>${escapeHtml(printValue(k,v,r))}</b></div>`;
     });
-    return `<section class="record"><header><strong>${fa(index+1)}. ${typeName}</strong><small>${escapeHtml(r.recordDate||"")}</small></header><div class="grid">${pairs.join("")}</div></section>`;
+    const take=(keys)=>keys.filter(k=>values[k]).map(k=>{const v=values[k];delete values[k];return v;});
+    const group=(keys,cls="stack")=>{
+      const items=take(keys);
+      return items.length?`<div class="print-group ${cls}">${items.join("")}</div>`:"";
+    };
+    let layout="";
+    if(r.type==="building"){
+      layout+=group(["region","address","price"],"top-three");
+      layout+=group(["area","builtArea"],"top-two");
+      layout+=group(["seller","phone"],"contact-stack");
+      layout+=group(["recordDate","description","builtYear","propertyType","saleType","length","width","rooms","unitFloor","floors","structure","deed","elevator","parking","storage","balcony","pricePerMeter"],"center-info");
+    }else if(r.type==="land"){
+      layout+=group(["block","plot"],"stack");
+      layout+=group(["person","phone"],"contact-stack");
+      layout+=group(["region","dealAmount","pricePerMeter","lastPrice","area"],"stack");
+      layout+=group(["description","recordDate"],"stack");
+    }else{
+      layout+=group(["person","phone"],"contact-stack");
+      layout+=group(["deposit","monthlyRent"],"stack");
+      layout+=group(["area","address"],"stack");
+      layout+=group(["description","recordDate"],"stack");
+      layout+=group(["rentIntent","propertyType","floors","unitFloor","parking","rooms","reception","entrance","cabinet","vacateDate"],"center-info");
+    }
+    const leftovers=Object.keys(values);
+    if(leftovers.length)layout+=group(leftovers,"center-info");
+    return `<section class="record"><header><strong>${fa(index+1)}. ${typeName}</strong><small>${escapeHtml(r.recordDate||"")}</small></header><div class="print-layout">${layout}</div></section>`;
   }
   function doPrint(mode){
     let selected=[];
@@ -373,10 +398,19 @@
     w.document.write(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>گزارش املاک</title><style>
       *{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#243447;margin:22px;direction:rtl;background:#f4f8fc}
       h1{font-size:21px;text-align:center;color:#245b78;margin:0 0 8px}.meta{text-align:center;color:#60788a;font-size:11px;margin-bottom:22px}
-      .record{break-inside:avoid;border:1px solid #c9dce8;border-radius:10px;padding:12px;margin:0 0 14px;background:#fff}
-      .record header{display:flex;justify-content:space-between;border-bottom:2px solid #d9eaf2;padding-bottom:8px;margin-bottom:10px;color:#245b78}
-      .record header small{color:#60788a}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
-      .item{display:flex;gap:8px;font-size:12px;line-height:1.8;min-width:0;padding:4px 7px;border-radius:6px;background:#f1f7fa}.item.full{grid-column:1/-1}.item span{color:#547184;white-space:nowrap}.item b{font-weight:600;color:#243447;overflow-wrap:anywhere;white-space:pre-wrap}
+      .record{break-inside:avoid;border:2.5px solid #9bb9cb;border-radius:10px;padding:14px;margin:0 0 16px;background:#fff}
+      .record header{display:flex;justify-content:space-between;border-bottom:3px solid #a9c5d6;padding-bottom:9px;margin-bottom:12px;color:#245b78}
+      .record header small{color:#60788a}.print-layout{display:flex;flex-direction:column;gap:10px}
+      .print-group{display:grid;gap:7px 12px;min-width:0}
+      .print-group.top-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .print-group.top-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .print-group.stack,.print-group.contact-stack{grid-template-columns:1fr}
+      .print-group.center-info{grid-template-columns:repeat(2,minmax(0,1fr));justify-items:stretch;text-align:center}
+      .item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;font-size:13px;line-height:1.9;min-width:0;padding:7px 9px;border:1px solid #d5e2e9;border-radius:7px;background:#f1f7fa}
+      .item span{color:#547184;font-weight:600}.item b{font-weight:700;color:#243447;overflow-wrap:anywhere;white-space:pre-wrap}
+      .print-group.stack .item,.print-group.contact-stack .item{width:100%}
+      .print-group.center-info .item{align-items:center;text-align:center}
+      @media(max-width:650px){.print-group.top-three{grid-template-columns:1fr}.print-group.top-two{grid-template-columns:1fr}}
       @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:10mm;background:#f4f8fc}.record{break-inside:avoid}}
     </style></head><body><h1>گزارش املاک ایده آل</h1><div class="meta">تعداد فایل: ${fa(selected.length)} | تاریخ چاپ: ${escapeHtml(jalaliString(new Date()))}</div>${body}</body></html>`);
     w.document.close();
