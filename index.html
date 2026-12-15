@@ -57,6 +57,7 @@
           <label class="filter-select"><span>مرتب‌سازی</span><select id="sortSelect"></select></label>
           <button class="sort-reverse" id="sortReverseBtn" type="button" aria-label="تغییر ترتیب از اول به آخر و برعکس" title="تغییر ترتیب از اول به آخر و برعکس"><span class="sort-direction-icon" aria-hidden="true">↑</span></button>
           <button class="similar-records-btn" id="similarRecordsBtn" type="button">فایل‌های تکراری</button>
+          <button class="similar-records-btn bulk-delete-open-btn" id="bulkDeleteBtn" type="button">حذف گروهی فایل‌ها</button>
           <button class="filter-reset" id="resetFilters" title="پاک کردن جست‌وجو و فیلترها">↺</button>
         </div>
         <div class="filter-row" id="filterRow"></div>
@@ -119,10 +120,22 @@
       </div>
       <h3 class="print-select-title">انتخابی</h3>
       <p class="modal-subtitle">فایل‌هایی را که می‌خواهی در PDF باشند انتخاب کن.</p>
-      <label class="print-select-all"><input type="checkbox" id="printSelectAll"> انتخاب همه موارد این دسته</label>
       <div id="printSelection" class="print-selection"></div>
       <button class="btn btn-primary print-selected-btn" id="printSelectedBtn" type="button">چاپ موارد انتخاب‌شده</button>
-      <button class="btn danger-btn print-delete-btn" id="deleteSelectedBtn" type="button">حذف موارد انتخاب‌شده</button>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="bulkDeleteModal" hidden>
+    <section class="modal bulk-delete-modal">
+      <button class="modal-close" data-close="bulkDeleteModal">×</button>
+      <div class="eyebrow">BULK DELETE</div><h2>انتخاب و حذف گروهی فایل‌ها</h2>
+      <p class="modal-subtitle">فقط فایل‌هایی که خودت انتخاب می‌کنی حذف می‌شوند. تا قبل از تأیید نهایی، هیچ اطلاعاتی تغییر نمی‌کند.</p>
+      <label class="print-category-label" for="bulkDeleteType">نمایش نوع فایل</label>
+      <select id="bulkDeleteType" class="print-category-select">
+        <option value="all">همه موارد</option><option value="building">ساختمان</option><option value="land">زمین</option><option value="rent">اجاره</option>
+      </select>
+      <label class="bulk-delete-select-all"><input type="checkbox" id="bulkDeleteSelectAll"><span>انتخاب همه موارد نمایش‌داده‌شده</span></label>
+      <div id="bulkDeleteItems" class="bulk-delete-items"></div>
+      <div class="bulk-delete-footer"><span>تعداد انتخاب‌شده: <b id="bulkDeleteCount">۰</b></span><button class="btn danger-btn" id="bulkDeleteConfirmBtn" type="button">حذف فایل‌های انتخاب‌شده</button></div>
     </section>
   </div>
   <div class="modal-backdrop" id="similarRecordsModal" hidden>

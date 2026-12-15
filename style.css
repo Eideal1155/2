@@ -186,24 +186,16 @@ small{font-size:calc(1em + 1px)!important}
 @media(max-width:600px){.tracking-switch{width:100%;justify-content:space-between}.tracking-tab{flex:1}.filter-row{align-items:center}}
 
 
-/* چیدمان سفارشی اطلاعات در چاپ؛ بدون تغییر اندازه، رنگ یا کادر اصلی */
-.print-layout{display:flex!important;flex-direction:column;gap:8px}
-.print-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;align-items:start}
-.print-stack{display:flex;flex-direction:column;gap:8px;align-items:stretch}
-.print-row .item,.print-stack .item{min-width:0}
-.print-middle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;justify-items:stretch;text-align:center}
-.print-middle .item{justify-content:center;text-align:center}
-.building-top .item{grid-row:1}
-.building-areas{grid-template-columns:repeat(3,minmax(0,1fr))}
-.building-areas .item{grid-column:2}
-.print-bottom{align-self:stretch}
-.land-block .item,.land-contact .item,.rent-contact .item{grid-column:2}
-.land-details{align-self:center;width:calc(33.333% - 9px)}
-.rent-prices .item,.rent-area .item{grid-column:auto}
-.print-select-all{display:flex;align-items:center;gap:8px;margin:10px 2px;color:inherit;font-size:13px;cursor:pointer}
-.print-select-all input{width:17px;height:17px;accent-color:var(--gold,#d5ad63)}
-.print-delete-btn{margin-top:10px;width:100%;justify-content:center}
-@media(max-width:600px){.print-row{grid-template-columns:repeat(2,minmax(0,1fr))}.land-details{width:calc(50% - 7px)}.print-middle{grid-template-columns:1fr}}
-
-/* گروه‌های عمودی چاپ در مرکز کادر */
-.building-areas,.land-block,.land-contact,.rent-contact,.rent-prices,.rent-area{width:calc(33.333% - 9px);align-self:center}
+/* انتخاب چندتایی برای حذف گروهی */
+.bulk-delete-modal{width:min(100%,760px)}
+.bulk-delete-select-all{display:flex;align-items:center;gap:9px;margin:14px 0;padding:10px 12px;border:1px solid rgba(105,155,209,.2);border-radius:9px;font-size:12px;cursor:pointer}
+.bulk-delete-select-all input,.bulk-delete-choice input{width:18px;height:18px;accent-color:var(--gold,#d5ad63);flex:none}
+.bulk-delete-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:42vh;overflow:auto;padding:2px}
+.bulk-delete-choice{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid rgba(105,155,209,.2);border-radius:10px;background:rgba(7,14,26,.35);cursor:pointer;min-width:0}
+.bulk-delete-choice span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.bulk-delete-choice b{font-size:9px;color:#9db7d4}
+.bulk-delete-choice strong{font-size:12px;color:#edf4fd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bulk-delete-choice small{font-size:10px;color:#a9bdd5}
+.bulk-delete-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:13px;border-top:1px solid rgba(102,148,197,.14);font-size:12px}
+.bulk-delete-open-btn{border-color:rgba(228,104,111,.3);color:#f0b0b4}
+@media(max-width:600px){.bulk-delete-items{grid-template-columns:1fr}.bulk-delete-footer .btn{width:100%}}

@@ -347,50 +347,38 @@
   };
   function printRecordHtml(r,index){
     const typeName=r.type==="building"?"ساختمان":r.type==="land"?"زمین":"اجاره";
-    const used=new Set(["media"]);
-    const item=(k)=>{
-      const v=r[k];
-      if(!printLabels[k]||v===undefined||v===null||v==="")return "";
+    const keys=Object.keys(r).filter(k=>k!=="media"&&printLabels[k]&&r[k]!==undefined&&r[k]!==null&&r[k]!==""&&!(r.type==="land"&&["structure","deed","elevator","storage","parking","balcony"].includes(k)));
+    const used=new Set();
+    const makeItem=k=>{
+      if(!keys.includes(k)||used.has(k))return "";
       used.add(k);
-      return `<div class="item"><span>${escapeHtml(printLabels[k])}</span><b>${escapeHtml(printValue(k,v,r))}</b></div>`;
+      return `<div class="item item-${escapeHtml(k)}"><span>${escapeHtml(printLabels[k])}</span><b>${escapeHtml(printValue(k,r[k],r))}</b></div>`;
     };
-    const stack=(keys,cls="print-stack")=>{
-      const html=keys.map(item).filter(Boolean).join("");
-      return html?`<div class="${cls}">${html}</div>`:"";
-    };
-    const row=(keys,cls="print-row")=>{
-      const html=keys.map(item).filter(Boolean).join("");
-      return html?`<div class="${cls}">${html}</div>`:"";
+    const group=(className,groupKeys)=>{
+      const content=groupKeys.map(makeItem).join("");
+      return content?`<div class="print-group ${className}">${content}</div>`:"";
     };
     let layout="";
     if(r.type==="building"){
-      layout+=row(["region","address","price"],"print-row building-top");
-      layout+=stack(["area","builtArea"],"print-stack building-areas");
-      const bottom=stack(["seller","phone"]);
-      const middle=Object.keys(r).filter(k=>!used.has(k)&&k!=="seller"&&k!=="phone").map(item).filter(Boolean).join("");
-      if(middle)layout+=`<div class="print-middle">${middle}</div>`;
-      if(bottom)layout+=bottom.replace('class="print-stack"','class="print-stack print-bottom"');
+      layout=group("building-top",["region","address","price","area","builtArea"])
+        +group("print-middle",keys.filter(k=>!["region","address","price","area","builtArea","seller","phone"].includes(k)))
+        +group("building-bottom",["seller","phone"]);
     }else if(r.type==="land"){
-      layout+=stack(["block","plot"],"print-stack land-block");
-      layout+=stack(["person","phone"],"print-stack land-contact");
-      layout+=stack(["region","dealAmount","pricePerMeter","lastPrice","area"],"print-stack land-details");
-      const bottom=stack(["description","recordDate"],"print-stack print-bottom");
-      const middle=Object.keys(r).filter(k=>!used.has(k)&&! ["description","recordDate"].includes(k)).map(item).filter(Boolean).join("");
-      if(middle)layout+=`<div class="print-middle">${middle}</div>`;
-      layout+=bottom;
+      layout=group("land-block",["block","plot"])
+        +group("land-contact",["person","phone"])
+        +group("land-main",["region","dealAmount","lastPrice","pricePerMeter","area"])
+        +group("print-middle",keys.filter(k=>!["block","plot","person","phone","region","dealAmount","lastPrice","pricePerMeter","area","description","recordDate"].includes(k)))
+        +group("print-bottom",["description","recordDate"]);
     }else{
-      layout+=stack(["person","phone"],"print-stack rent-contact");
-      layout+=stack(["deposit","monthlyRent"],"print-stack rent-prices");
-      layout+=stack(["area","address"],"print-stack rent-area");
-      const bottom=stack(["description","recordDate"],"print-stack print-bottom");
-      const middle=Object.keys(r).filter(k=>!used.has(k)&&! ["description","recordDate"].includes(k)).map(item).filter(Boolean).join("");
-      if(middle)layout+=`<div class="print-middle">${middle}</div>`;
-      layout+=bottom;
+      layout=group("rent-contact",["person","phone"])
+        +group("rent-money",["deposit","monthlyRent"])
+        +group("rent-address",["area","address"])
+        +group("print-middle",keys.filter(k=>!["person","phone","deposit","monthlyRent","area","address","description","recordDate"].includes(k)))
+        +group("print-bottom",["description","recordDate"]);
     }
-    // Keep every other printable field, including fields added in future versions.
-    const remaining=Object.keys(r).filter(k=>!used.has(k)).map(item).filter(Boolean).join("");
-    if(remaining)layout+=`<div class="print-middle">${remaining}</div>`;
-    return `<section class="record"><header><strong>${fa(index+1)}. ${typeName}</strong><small>${escapeHtml(r.recordDate||"")}</small></header><div class="grid print-layout ${r.type}">${layout}</div></section>`;
+    // Any recognized field not explicitly assigned above is still printed.
+    layout+=group("print-middle print-leftovers",keys.filter(k=>!used.has(k)));
+    return `<section class="record record-${r.type}"><header><strong>${fa(index+1)}. ${typeName}</strong></header><div class="print-groups">${layout}</div></section>`;
   }
   function doPrint(mode){
     let selected=[];
@@ -414,6 +402,8 @@
       .record header{display:flex;justify-content:space-between;border-bottom:2px solid #d9eaf2;padding-bottom:8px;margin-bottom:10px;color:#245b78}
       .record header small{color:#60788a}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
       .item{display:flex;gap:8px;font-size:12px;line-height:1.8;min-width:0;padding:4px 7px;border-radius:6px;background:#f1f7fa}.item.full{grid-column:1/-1}.item span{color:#547184;white-space:nowrap}.item b{font-weight:600;color:#243447;overflow-wrap:anywhere;white-space:pre-wrap}
+      .print-groups{display:flex;flex-direction:column;gap:8px}.print-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;min-width:0}.print-group .item{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;min-width:0}.print-group .item span{white-space:normal}.print-group .item b{width:100%;text-align:center}.print-group.building-top{grid-template-columns:repeat(3,minmax(0,1fr))}.print-group.building-bottom{display:flex;flex-direction:column;align-items:stretch;width:50%;min-width:0}.print-group.land-block,.print-group.land-contact,.print-group.land-main,.print-group.rent-contact,.print-group.rent-money,.print-group.rent-address,.print-group.print-bottom{display:flex;flex-direction:column;align-items:stretch;width:100%}.print-group.print-middle{justify-items:stretch}
+      @media(max-width:600px){.print-group.building-top{grid-template-columns:repeat(3,minmax(0,1fr))}.print-group.building-bottom{width:65%}}
       @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:10mm;background:#f4f8fc}.record{break-inside:avoid}}
     </style></head><body><h1>گزارش املاک ایده آل</h1><div class="meta">تعداد فایل: ${fa(selected.length)} | تاریخ چاپ: ${escapeHtml(jalaliString(new Date()))}</div>${body}</body></html>`);
     w.document.close();
@@ -421,28 +411,39 @@
   }
   function renderPrintSelection(){
     const el=$("#printSelection");
-    const category=$("#printCategory")?.value||"all";
-    const visible=records.filter(r=>category==="all"||r.type===category);
-    el.innerHTML=visible.map(r=>{
+    el.innerHTML=records.map((r,i)=>{
       const kind=r.type==="building"?"ساختمان":r.type==="land"?"زمین":"اجاره";
       const name=r.address||r.region||r.person||r.seller||r.plot||kind;
       return `<label class="print-choice"><input type="checkbox" value="${escapeHtml(r.id)}"><span>${kind} - ${escapeHtml(name)} <small>${escapeHtml(r.recordDate||"")}</small></span></label>`;
-    }).join("")||'<p class="modal-subtitle">در این دسته فایلی ثبت نشده است.</p>';
-    const selectAll=$("#printSelectAll");
-    if(selectAll)selectAll.checked=false;
-  }
-  function deleteSelectedRecords(){
-    const ids=$$("#printSelection input:checked").map(c=>c.value);
-    if(!ids.length){showToast("ابتدا فایل‌هایی را برای حذف انتخاب کن.");return;}
-    const chosen=records.filter(r=>ids.includes(String(r.id)));
-    const kindCounts={building:chosen.filter(r=>r.type==="building").length,land:chosen.filter(r=>r.type==="land").length,rent:chosen.filter(r=>r.type==="rent").length};
-    const summary=[kindCounts.building?`${fa(kindCounts.building)} ساختمان`:"",kindCounts.land?`${fa(kindCounts.land)} زمین`:"",kindCounts.rent?`${fa(kindCounts.rent)} اجاره`:""].filter(Boolean).join("، ");
-    if(!confirm(`فقط ${summary} انتخاب‌شده حذف شوند؟ این کار قابل بازگشت نیست.`))return;
-    records=records.filter(r=>!ids.includes(String(r.id)));
-    persist();refresh();renderPrintSelection();
-    showToast(`${fa(chosen.length)} فایل انتخاب‌شده حذف شد.`);
+    }).join("")||'<p class="modal-subtitle">هنوز فایلی ثبت نشده است.</p>';
   }
 
+  function renderBulkDeleteSelection(){
+    const category=$("#bulkDeleteType")?.value||"all";
+    const list=records.filter(r=>category==="all"||r.type===category);
+    const el=$("#bulkDeleteItems");
+    el.innerHTML=list.map(r=>{
+      const kind=r.type==="building"?"ساختمان":r.type==="land"?"زمین":"اجاره";
+      const name=r.person||r.seller||r.address||r.region||r.plot||kind;
+      return `<label class="bulk-delete-choice"><input type="checkbox" value="${escapeHtml(r.id)}"><span><b>${kind}</b><strong>${escapeHtml(name)}</strong><small>${escapeHtml(r.phone||"")} ${r.recordDate?"· "+escapeHtml(r.recordDate):""}</small></span></label>`;
+    }).join("")||'<p class="modal-subtitle">موردی برای نمایش وجود ندارد.</p>';
+    $("#bulkDeleteSelectAll").checked=false;
+    updateBulkDeleteCount();
+  }
+  function updateBulkDeleteCount(){
+    const count=$$("#bulkDeleteItems input:checked").length;
+    $("#bulkDeleteCount").textContent=fa(count);
+    const boxes=$$("#bulkDeleteItems input[type=checkbox]");
+    $("#bulkDeleteSelectAll").checked=boxes.length>0&&boxes.every(x=>x.checked);
+  }
+  function deleteSelectedRecords(){
+    const ids=new Set($$("#bulkDeleteItems input:checked").map(x=>x.value));
+    if(!ids.size){showToast("ابتدا فایل‌هایی را برای حذف انتخاب کن.");return;}
+    if(!confirm(`${fa(ids.size)} فایل انتخاب شده حذف شوند؟ این کار قابل بازگشت نیست.`))return;
+    records=records.filter(r=>!ids.has(String(r.id)));
+    persist();refresh();renderBulkDeleteSelection();closeModal("bulkDeleteModal");
+    showToast(`${fa(ids.size)} فایل انتخاب‌شده حذف شد.`);
+  }
 
   function refresh(){renderStats();renderCards();}
   function backup(){
@@ -509,9 +510,11 @@
   $("#printAllBtn").addEventListener("click",()=>doPrint("all"));
   $("#printTrackingBtn").addEventListener("click",()=>doPrint("tracking"));
   $("#printSelectedBtn").addEventListener("click",()=>doPrint("selected"));
-  $("#printCategory").addEventListener("change",renderPrintSelection);
-  $("#printSelectAll").addEventListener("change",e=>{$$("#printSelection input[type=checkbox]").forEach(c=>c.checked=e.target.checked);});
-  $("#deleteSelectedBtn").addEventListener("click",deleteSelectedRecords);
+  $("#bulkDeleteBtn").addEventListener("click",()=>{renderBulkDeleteSelection();openModal("bulkDeleteModal");});
+  $("#bulkDeleteType").addEventListener("change",renderBulkDeleteSelection);
+  $("#bulkDeleteSelectAll").addEventListener("change",e=>{$$("#bulkDeleteItems input[type=checkbox]").forEach(c=>c.checked=e.target.checked);updateBulkDeleteCount();});
+  $("#bulkDeleteItems").addEventListener("change",updateBulkDeleteCount);
+  $("#bulkDeleteConfirmBtn").addEventListener("click",deleteSelectedRecords);
   $("#restoreBtn").addEventListener("click",()=>$("#restoreInput").click());
   $("#restoreInput").addEventListener("change",e=>restore(e.target.files[0]));
   $("#propertyForm").addEventListener("submit",e=>{
