@@ -342,7 +342,7 @@
     if(k==="rentIntent")return v==="want"?"خواهان ملک":"اجاره ملک";
     if(k==="saleType")return v==="unit"?"فروش واحد":"فروش ساختمان";
     if(["price","pricePerMeter","dealAmount","lastPrice","deposit","monthlyRent"].includes(k))return money(v);
-    if(k==="builtYear")return String(v).replace(/[^0-9]/g,"");
+    if(k==="builtYear")return String(v);
     if(["area","builtArea","length","width","rooms","floors"].includes(k))return fa(v);
     if(["elevator","storage","balcony","deed"].includes(k))return v==="yes"?"دارد":v==="no"?"ندارد":v;
     if(k==="parking")return v==="yes"?"دارد":v==="no"?"ندارد":v==="yard"?"حیاط ماشین‌رو":v;
@@ -354,11 +354,7 @@
   function printRecordHtml(r,index){
     const typeName=r.type==="building"?"ساختمان":r.type==="land"?"زمین":"اجاره";
     const entries=Object.entries(r).filter(([k,v])=>k!=="media"&&!(r.type==="land"&&["structure","deed","elevator","storage","parking","balcony"].includes(k))&&printLabels[k]&&v!==undefined&&v!==null&&v!=="");
-    const renderItems=keys=>entries.filter(([k])=>keys.includes(k)).map(([k,v])=>{
-      const label=k==="block"&&r.type==="land"?(r.parcelType==="box"?"باکس":"بلوک"):printLabels[k];
-      const direction=k==="builtYear"?' dir="ltr"':"";
-      return `<div class="item"><span>${escapeHtml(label)}</span><b${direction}>${escapeHtml(printValue(k,v,r))}</b></div>`;
-    }).join("");
+    const renderItems=keys=>entries.filter(([k])=>keys.includes(k)).map(([k,v])=>{const label=k==="block"?(r.parcelType==="box"?"باکس":"بلوک"):printLabels[k];const direction=k==="builtYear"?' dir="ltr"':"";return `<div class="item"><span>${escapeHtml(label)}</span><b${direction}>${escapeHtml(printValue(k,v,r))}</b></div>`;}).join("");
     const used=new Set();
     const group=(name,keys,extra="")=>{const html=renderItems(keys);keys.forEach(k=>used.add(k));return html?`<div class="print-group ${extra}">${html}</div>`:"";};
     let layout="";
